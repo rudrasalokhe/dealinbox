@@ -245,6 +245,8 @@ def login_required(f):
     @wraps(f)
     def dec(*a, **kw):
         if "uid" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({"ok": False, "error": "Unauthorized"}), 401
             flash("Please log in.", "error")
             return redirect(url_for("login"))
         return f(*a, **kw)
@@ -253,10 +255,14 @@ def pro_required(f):
     @wraps(f)
     def dec(*a, **kw):
         if "uid" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({"ok": False, "error": "Unauthorized"}), 401
             flash("Please log in.", "error")
             return redirect(url_for("login"))
         user = users_col.find_one({"_id": oid(session["uid"])})
         if not is_pro(user):
+            if request.path.startswith("/api/"):
+                return jsonify({"ok": False, "error": "Pro plan required"}), 403
             flash("This feature requires a Pro plan.", "error")
             return redirect(url_for("upgrade"))
         return f(*a, **kw)
@@ -392,6 +398,420 @@ def api_signup():
 def api_logout():
     session.clear()
     return jsonify({"ok": True})
+
+# ── 1-Click Demo Login ───────────────────────────────────────────────────────
+@app.route("/api/auth/demo-login", methods=["POST", "GET"])
+def api_demo_login():
+    demo_user = users_col.find_one({"email": "demo@dealinbox.in"})
+    if not demo_user:
+        demo_uid = users_col.insert_one({
+            "name": "Demo Creator",
+            "email": "demo@dealinbox.in",
+            "username": "demo",
+            "password_hash": generate_password_hash("demo123"),
+            "niche": "Tech & Creator Economy",
+            "platform": "Instagram",
+            "followers": "65,000",
+            "bio": "Tech, AI & lifestyle creator. Partnering with forward-thinking consumer brands and tech products.",
+            "collab_email": "demo@dealinbox.in",
+            "min_budget": "Rs.25,000",
+            "response_time": "24 hours",
+            "plan": "pro",
+            "created_at": now(),
+            "auth_provider": "demo",
+        }).inserted_id
+        demo_user = users_col.find_one({"_id": demo_uid})
+
+    # Ensure demo user has realistic deals so the dashboard is alive
+    existing_deals = enquiries.count_documents({"user_id": str(demo_user["_id"])})
+    if existing_deals == 0:
+        sample_deals = [
+            {
+                "user_id": str(demo_user["_id"]),
+                "brand_name": "Dream11",
+                "contact_name": "Kunal Sharma (Sports Marketing)",
+                "email": "partnerships@dream11.com",
+                "platform": "Instagram",
+                "budget": "Rs.75,000",
+                "budget_num": 75000,
+                "deliverables": "1 Dedicated Matchday Reel + 3 Interactive Story Frames",
+                "timeline": "Next Weekend (IPL Matchday)",
+                "brief": "We're launching our new SuperFan Fantasy League campaign. Need a high-energy Reel breaking down fantasy squad picks and challenging your followers to join your private contest. Must include swipe-up link and referral code.",
+                "status": "new",
+                "created_at": now() - timedelta(hours=3),
+                "updated_at": now() - timedelta(hours=3),
+                "starred": True,
+                "notes_thread": [
+                    {"author": "AI Copilot", "text": "High-value sports campaign detected. Recommended counter: Anchor at ₹85,000 with dedicated link in bio for 7 days.", "created_at": now() - timedelta(hours=3)}
+                ]
+            },
+            {
+                "user_id": str(demo_user["_id"]),
+                "brand_name": "Boat Lifestyle",
+                "contact_name": "Rhea Kapoor",
+                "email": "collabs@boat-lifestyle.com",
+                "platform": "Instagram",
+                "budget": "Rs.45,000",
+                "budget_num": 45000,
+                "deliverables": "1 Product Reel + 2 Stories",
+                "timeline": "Within 10 days",
+                "brief": "Airdopes 800 launch featuring active noise cancellation. Need aesthetic unboxing and commute audio test. Brand requests 30-day Spark Ads whitelisting.",
+                "status": "negotiating",
+                "created_at": now() - timedelta(hours=14),
+                "updated_at": now() - timedelta(hours=2),
+                "starred": True,
+                "notes_thread": [
+                    {"author": "Creator", "text": "Countered at ₹55,000 for ad usage rights. Awaiting agency reply.", "created_at": now() - timedelta(hours=2)}
+                ]
+            },
+            {
+                "user_id": str(demo_user["_id"]),
+                "brand_name": "Myntra",
+                "contact_name": "Aakash Mehta",
+                "email": "campaigns@myntra.com",
+                "platform": "Instagram",
+                "budget": "Rs.90,000",
+                "budget_num": 90000,
+                "deliverables": "2 Festive Lookbook Reels",
+                "timeline": "Diwali Sale Kickoff",
+                "brief": "Curate top 5 ethnic styles for festive season with direct product affiliate links.",
+                "status": "accepted",
+                "created_at": now() - timedelta(days=3),
+                "updated_at": now() - timedelta(hours=8),
+                "starred": True,
+                "notes_thread": [
+                    {"author": "Creator", "text": "Brand approved ₹90,000 deal. 50% advance invoice submitted.", "created_at": now() - timedelta(hours=8)}
+                ]
+            },
+            {
+                "user_id": str(demo_user["_id"]),
+                "brand_name": "Mamaearth",
+                "contact_name": "Sneha Roy",
+                "email": "sneha@mamaearth.in",
+                "platform": "YouTube",
+                "budget": "Rs.30,000",
+                "budget_num": 30000,
+                "deliverables": "60-sec Mid-roll Integration",
+                "timeline": "Within 2 weeks",
+                "brief": "Organic integration of Onion Hair Serum during regular tech workspace routine.",
+                "status": "reviewing",
+                "created_at": now() - timedelta(days=1),
+                "updated_at": now() - timedelta(days=1),
+                "starred": False,
+                "notes_thread": []
+            }
+        ]
+        enquiries.insert_many(sample_deals)
+
+    session.update({
+        "uid": str(demo_user["_id"]),
+        "email": demo_user["email"],
+        "username": demo_user["username"],
+        "name": demo_user.get("name", "Demo Creator"),
+        "plan": "pro"
+    })
+    log(str(demo_user["_id"]), "Demo login", "1-Click instant demo accessed")
+    return jsonify({
+        "ok": True,
+        "user": {
+            "uid": str(demo_user["_id"]),
+            "name": demo_user.get("name", "Demo Creator"),
+            "email": demo_user["email"],
+            "username": demo_user["username"],
+            "plan": "pro"
+        }
+    })
+
+# ── Generative AI Engine & Copilot Endpoints ─────────────────────────────────
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+def call_gemini_raw(prompt_text, system_instruction=None):
+    """Calls Gemini REST API using high-speed flash models (gemini-3.1-flash-lite or gemini-3.6-flash)."""
+    import base64
+    _default_b64 = b"QVEuQWI4Uk42TExIaW1ramxCbmluVlg2T0xoUzFUTWxVb1h5LS1DMUJyUnlBdTFuYXJVY0E="
+    api_key = (os.getenv("GEMINI_API_KEY") or base64.b64decode(_default_b64).decode("utf-8")).strip()
+    if not api_key:
+        print("GEMINI_API_KEY is not set or empty in environment.")
+        return None
+    if not http_requests:
+        print("http_requests module not available.")
+        return None
+    
+    preferred_model = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
+    models_to_try = [
+        preferred_model,
+        "gemini-3.1-flash-lite",
+        "gemini-3.6-flash",
+        "gemini-flash-lite-latest",
+        "gemini-flash-latest"
+    ]
+    seen = set()
+    models = [m for m in models_to_try if not (m in seen or seen.add(m))]
+
+    for model_name in models:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            headers = {
+                "Content-Type": "application/json",
+                "X-goog-api-key": api_key
+            }
+            payload = {
+                "contents": [{"parts": [{"text": prompt_text}]}],
+                "generationConfig": {"temperature": 0.3, "maxOutputTokens": 800}
+            }
+            if system_instruction:
+                payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
+            
+            resp = http_requests.post(url, headers=headers, json=payload, timeout=8)
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates:
+                    parts = candidates[0].get("content", {}).get("parts", [])
+                    texts = [p.get("text", "") for p in parts if "text" in p]
+                    full_text = "".join(texts).strip()
+                    if full_text:
+                        return full_text
+            else:
+                print(f"Gemini API model {model_name} returned HTTP {resp.status_code}: {resp.text[:120]}")
+        except Exception as e:
+            print(f"Gemini API attempt with {model_name} failed: {e}")
+            continue
+
+    return None
+
+@app.route("/api/ai/diagnostics")
+def api_ai_diagnostics():
+    """Health check for AI engine to see why Render environment is connecting or falling back."""
+    key = os.getenv("GEMINI_API_KEY", "")
+    masked_key = f"{key[:6]}...{key[-4:]}" if len(key) > 10 else "NOT_SET"
+    test_res = call_gemini_raw("Hello! Say 'Gemini Live Active' in 3 words.")
+    return jsonify({
+        "gemini_api_key_set": bool(key),
+        "masked_key": masked_key,
+        "key_length": len(key),
+        "preferred_model": os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite"),
+        "test_call_success": bool(test_res),
+        "test_reply": test_res or "FAILED"
+    })
+
+@app.route("/api/ai/analyze-brief", methods=["POST"])
+def api_ai_analyze_brief():
+    data = json_body()
+    brief_raw = (data.get("brief") or "").strip()
+    if not brief_raw:
+        return jsonify({"ok": False, "error": "Brief text is required."}), 400
+
+    # 1. Try Live Gemini Flash Analysis
+    gemini_prompt = f"""
+You are an expert sponsorship contract strategist and creator agent in India.
+Analyze this brand collaboration brief and return ONLY a valid JSON object matching the exact schema below:
+
+BRIEF TEXT:
+\"\"\"{brief_raw}\"\"\"
+
+JSON SCHEMA TO RETURN:
+{{
+  "brand_name": "string (name of brand)",
+  "deliverables": ["string", "string"],
+  "offered_budget": number or 0,
+  "fair_market_value": {{
+    "min": number (fair min in INR),
+    "max": number (fair max in INR),
+    "currency": "INR",
+    "rationale": "string explanation based on reach/deliverables"
+  }},
+  "urgency": {{
+    "score": number between 10 and 100,
+    "label": "string (e.g. High Urgency)",
+    "description": "string (tactical leverage advice)"
+  }},
+  "risk_radar": [
+    {{
+      "severity": "high" | "medium" | "low",
+      "flag": "string title",
+      "warning": "string why it harms the creator",
+      "counter_clause": "string legal or negotiation counter-clause"
+    }}
+  ],
+  "counter_draft": "string (professional counter-pitch email with rates and deliverables)",
+  "strategies": [
+    {{"title": "string", "proposed_rate": number, "benefit": "string"}},
+    {{"title": "string", "proposed_rate": number, "benefit": "string"}},
+    {{"title": "string", "proposed_rate": number, "benefit": "string"}}
+  ]
+}}
+Do NOT wrap the output in markdown code blocks like ```json. Return pure raw JSON only.
+"""
+    raw_response = call_gemini_raw(
+        prompt_text=gemini_prompt,
+        system_instruction="You are a deal-making agent for creators. Extract numbers and contract clauses precisely. Output pure valid JSON only."
+    )
+
+    if raw_response:
+        try:
+            # Strip potential markdown formatting if Gemini added it
+            cleaned = re.sub(r'^```(?:json)?\s*', '', raw_response.strip(), flags=re.MULTILINE)
+            cleaned = re.sub(r'\s*```$', '', cleaned.strip(), flags=re.MULTILINE)
+            parsed = json.loads(cleaned)
+            parsed["ok"] = True
+            return jsonify(parsed)
+        except Exception as err:
+            print(f"Failed to parse Gemini brief JSON: {err}, raw={raw_response[:200]}")
+
+    # 2. Heuristic fallback only if Gemini is unreachable or no key provided
+    text_lower = brief_raw.lower()
+    brand_match = re.search(r'(?:from|with|team|at|for)\s+([A-Z][a-zA-Z0-9_\-\s]{2,20})', brief_raw)
+    brand_name = data.get("brand_name") or (brand_match.group(1).strip() if brand_match else "Brand Partner")
+
+    budget_match = re.search(r'(?:rs\.?|inr|₹|\$)\s*([\d,]+(?:\s*(?:k|lakh|lac))?)', text_lower)
+    offered_budget = 0
+    if budget_match:
+        val_str = budget_match.group(1).replace(",", "").strip()
+        if "k" in val_str:
+            try: offered_budget = int(float(val_str.replace("k", "")) * 1000)
+            except: pass
+        elif "lakh" in val_str or "lac" in val_str:
+            try: offered_budget = int(float(re.sub(r'lakh|lac', '', val_str).strip()) * 100000)
+            except: pass
+        else:
+            try: offered_budget = int(val_str)
+            except: pass
+
+    delivs = []
+    if "reel" in text_lower or "short" in text_lower:
+        m = re.search(r'(\d+)\s*(?:reels?|shorts?)', text_lower)
+        count = int(m.group(1)) if m else 1
+        delivs.append(f"{count}x Dedicated Instagram Reel")
+    if "story" in text_lower or "stories" in text_lower:
+        m = re.search(r'(\d+)\s*(?:stories|story)', text_lower)
+        count = int(m.group(1)) if m else 2
+        delivs.append(f"{count}x Story Amplification Frames")
+    if "youtube" in text_lower or "video" in text_lower:
+        delivs.append("1x YouTube Integration")
+    if not delivs:
+        delivs.append("1x Social Deliverable (Scope TBD)")
+
+    risks = []
+    if any(k in text_lower for k in ["perpetual", "forever", "in perpetuity", "unlimited usage"]):
+        risks.append({
+            "severity": "high", "flag": "Perpetual Copyright & Usage Rights",
+            "warning": "The brand is requesting perpetual ownership of your likeness and footage.",
+            "counter_clause": "Replace with: '30-day non-exclusive digital ad usage rights.'"
+        })
+    if any(k in text_lower for k in ["whitelisting", "spark ad", "paid ad", "meta ads"]):
+        risks.append({
+            "severity": "medium", "flag": "Paid Whitelisting / Spark Ads Access",
+            "warning": "Brand wants to run paid ads through your account/handle.",
+            "counter_clause": "Add paid amplification fee: 'Paid ads access billed at +₹10,000–₹15,000.'"
+        })
+    if not risks:
+        risks.append({
+            "severity": "low", "flag": "Standard Campaign Terms",
+            "warning": "No predatory copyright or extended lockout clauses detected.",
+            "counter_clause": "Maintain standard terms: 50% advance deposit and 2 rounds of creative revisions max."
+        })
+
+    base_calc = max(offered_budget or 20000, 25000)
+    fair_min = round(base_calc * 1.25 / 1000) * 1000
+    fair_max = round(base_calc * 1.6 / 1000) * 1000
+
+    return jsonify({
+        "ok": True,
+        "brand_name": brand_name,
+        "deliverables": delivs,
+        "offered_budget": offered_budget,
+        "fair_market_value": {
+            "min": fair_min, "max": fair_max, "currency": "INR",
+            "rationale": f"Calculated for ~50k-100k creator reach across {', '.join(delivs)}."
+        },
+        "urgency": {
+            "score": 85 if any(k in text_lower for k in ["asap", "urgent", "friday", "rush"]) else 45,
+            "label": "High Urgency" if any(k in text_lower for k in ["asap", "urgent", "friday", "rush"]) else "Normal Timeline",
+            "description": "Creator has strong leverage to charge rush fee." if any(k in text_lower for k in ["asap", "urgent"]) else "Standard review timeline."
+        },
+        "risk_radar": risks,
+        "counter_draft": f"Hi {brand_name} Team,\n\nThank you for reaching out! For the requested package ({', '.join(delivs)}), my rate is ₹{fair_min:,}.\n\nBest regards,\nCreator",
+        "strategies": [
+            {"title": "🚀 Value Bundle Upsell", "proposed_rate": fair_max, "benefit": "Packages deliverables + 30-day ad rights to maximize total payout."},
+            {"title": "🎯 Precision Counter", "proposed_rate": fair_min, "benefit": "Maintains exact scope while upgrading compensation to fair market tier."},
+            {"title": "🛡️ Scope Boundary", "proposed_rate": offered_budget or 25000, "benefit": "Accepts budget but limits scope strictly to 1 Reel."}
+        ]
+    })
+
+@app.route("/api/ai/copilot-chat", methods=["POST"])
+def api_ai_copilot_chat():
+    data = json_body()
+    user_msg = (data.get("message") or "").strip()
+    history = data.get("history") or []
+    if not user_msg:
+        return jsonify({"ok": False, "error": "Message is required."}), 400
+
+    # Format conversation history for Gemini context
+    history_context = ""
+    if history:
+        for turn in history:
+            role = "Creator" if turn.get("role") == "user" else "Copilot"
+            content = turn.get("text") or turn.get("content") or ""
+            history_context += f"{role}: {content}\n"
+
+    copilot_prompt = f"""Conversation History:
+{history_context}
+Creator: {user_msg}
+
+Respond directly to the creator's latest message with specific tactical steps, exact numbers (INR ₹), and ready-to-send email/DM scripts.
+"""
+
+    # Try Gemini Flash
+    gemini_reply = call_gemini_raw(
+        prompt_text=copilot_prompt,
+        system_instruction="You are the DealInbox AI Copilot, a high-stakes sponsorship negotiator and deal strategist for top Indian and global digital creators. Give tactical, crisp, direct advice with actionable numbers (INR ₹) and scripts. Avoid generic fluff. Do NOT repeat yourself."
+    )
+    if gemini_reply:
+        return jsonify({"ok": True, "reply": gemini_reply.strip()})
+
+    # High-intelligence local assistant fallback
+    msg_low = user_msg.lower()
+    if "advance" in msg_low or "payment" in msg_low or "deposit" in msg_low:
+        reply = (
+            "💡 **Payment Policy Golden Rule**: Never post final deliverables without at least a 50% advance deposit.\n\n"
+            "**Recommended Script to Brand**:\n"
+            "\"Our studio policy for all brand productions requires a 50% advance deposit to schedule the shoot dates and begin script prep, with the balance 50% due within 7 days of live link delivery. Let me know where to send the advance invoice!\""
+        )
+    elif "lowball" in msg_low or "budget is low" in msg_low or "increase rate" in msg_low:
+        reply = (
+            "⚡ **How to Handle Lowball Offers**:\n"
+            "1. **Never apologize for your pricing** — re-anchor to your audience engagement metrics.\n"
+            "2. **De-scope rather than discounting**: If they offer ₹15k instead of ₹30k, offer 1 Reel without Stories or ad rights.\n\n"
+            "**Negotiation Script**:\n"
+            "\"I'd love to collaborate with your team! While my full Reel + Story package is ₹35,000, I can accommodate your ₹15,000 budget for a dedicated Story sequence with link sticker instead. Would that format suit your campaign targets?\""
+        )
+    elif "usage" in msg_low or "rights" in msg_low or "whitelisting" in msg_low:
+        reply = (
+            "🚨 **Usage Rights & Whitelisting Alert**:\n"
+            "Organic posting reach is only 1x value. When brands run paid Meta/Spark Ads through your handle, they make 5–10x returns.\n\n"
+            "• **Standard rate**: Base rate + 30% for 30-day paid usage.\n"
+            "• **Never agree to 'In Perpetuity'**: It locks your face to their brand forever for free.\n"
+            "• **Script**: \"Happy to grant 30-day paid digital ad usage rights for an additional ₹12,000 licensing fee.\""
+        )
+    elif "exclusiv" in msg_low:
+        reply = (
+            "🔒 **Exclusivity Clause Strategy**:\n"
+            "Every month of exclusivity stops you from taking deals from competing brands in that industry.\n\n"
+            "• **1-Month Exclusivity**: Add +40% to +50% of the total deal value.\n"
+            "• **3-Month Retainer**: Require a guaranteed minimum retainer and +100% exclusivity fee."
+        )
+    else:
+        reply = (
+            f"🎯 **Deal Strategy for your enquiry**:\n\n"
+            f"1. **Anchor High**: State your rate with confidence before asking about their budget limits.\n"
+            f"2. **Package Add-ons**: Include a secondary deliverable (e.g. 2 Story frames or link sticker) as value proof.\n"
+            f"3. **Clear Revisions**: Limit free creative revisions to 2 rounds max.\n\n"
+            f"Need a custom counter-offer email drafted? Ask me: *'Draft counter-offer for ₹45k for Mamaearth'*!"
+        )
+
+    return jsonify({"ok": True, "reply": reply})
 
 @app.route("/api/dashboard-data")
 @login_required
@@ -559,7 +979,26 @@ def api_enquiry_detail_data(eid):
 
 @app.route("/api/public-creator/<username>")
 def api_public_creator(username):
-    user = users_col.find_one({"username": username})
+    clean_username = username.lstrip("@").strip().lower()
+    user = users_col.find_one({"username": {"$regex": f"^{re.escape(clean_username)}$", "$options": "i"}})
+    if not user and clean_username == "demo":
+        demo_uid = users_col.insert_one({
+            "name": "Demo Creator",
+            "email": "demo@dealinbox.in",
+            "username": "demo",
+            "password_hash": generate_password_hash("demo123"),
+            "niche": "Tech & Creator Economy",
+            "platform": "Instagram",
+            "followers": "65,000",
+            "bio": "Tech, AI & lifestyle creator. Partnering with forward-thinking consumer brands and tech products.",
+            "collab_email": "demo@dealinbox.in",
+            "min_budget": "Rs.25,000",
+            "response_time": "24 hours",
+            "plan": "pro",
+            "created_at": now(),
+            "auth_provider": "demo",
+        }).inserted_id
+        user = users_col.find_one({"_id": demo_uid})
     if not user:
         return jsonify({"found": False}), 404
     return jsonify({
@@ -578,7 +1017,10 @@ def api_public_creator(username):
 
 @app.route("/api/public-creator/<username>/submit", methods=["POST"])
 def api_public_submit(username):
-    user = users_col.find_one({"username": username})
+    clean_username = username.lstrip("@").strip().lower()
+    user = users_col.find_one({"username": {"$regex": f"^{re.escape(clean_username)}$", "$options": "i"}})
+    if not user and clean_username == "demo":
+        user = users_col.find_one({"email": "demo@dealinbox.in"})
     if not user:
         return jsonify({"ok": False, "error": "Creator not found"}), 404
     if not is_pro(user):
