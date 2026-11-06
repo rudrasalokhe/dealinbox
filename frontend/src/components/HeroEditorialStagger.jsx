@@ -93,24 +93,36 @@ export const HeroEditorialStagger = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '20px', flex: 1, minWidth: '300px', height: '400px', position: 'relative' }}>
-            <motion.img 
+            <motion.div 
               initial={{ opacity: 0, y: 50, rotate: -4 }}
               animate={{ opacity: 1, y: 0, rotate: -4 }}
               transition={{ delay: 0.2, duration: 0.6 }}
-              src="/editorial/creator1.png" alt="Creator 1" style={{ width: '200px', height: '280px', objectFit: 'cover', border: '4px solid #000', boxShadow: '6px 6px 0 var(--hyper)', position: 'absolute', top: 0, left: 0, zIndex: 3 }} 
-            />
-            <motion.img 
+              style={{ width: '200px', height: '280px', background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)', border: '4px solid #000', boxShadow: '6px 6px 0 var(--hyper)', position: 'absolute', top: 0, left: 0, zIndex: 3, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+            >
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--hyper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize: 24, color: '#fff', fontWeight: 800 }}>P</div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--t3)', textTransform: 'uppercase' }}>@priyasharma</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--hyper)' }}>890K · Beauty</span>
+            </motion.div>
+            <motion.div 
               initial={{ opacity: 0, y: 80, rotate: 2 }}
               animate={{ opacity: 1, y: 0, rotate: 2 }}
               transition={{ delay: 0.4, duration: 0.6 }}
-              src="/editorial/creator2.png" alt="Creator 2" style={{ width: '180px', height: '240px', objectFit: 'cover', border: '4px solid #000', boxShadow: '6px 6px 0 var(--acid)', position: 'absolute', top: '100px', left: '160px', zIndex: 2 }} 
-            />
-            <motion.img 
+              style={{ width: '180px', height: '240px', background: 'linear-gradient(135deg, #0a0a14 0%, #1a0a2e 50%, #2d1b69 100%)', border: '4px solid #000', boxShadow: '6px 6px 0 var(--acid)', position: 'absolute', top: '100px', left: '160px', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+            >
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: 'var(--acid)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize: 24, color: '#000', fontWeight: 800 }}>R</div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--t3)', textTransform: 'uppercase' }}>@techrohan</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: 'var(--acid)' }}>1.2M · Tech</span>
+            </motion.div>
+            <motion.div 
               initial={{ opacity: 0, y: 110, rotate: -2 }}
               animate={{ opacity: 1, y: 0, rotate: -2 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              src="/editorial/creator3.png" alt="Creator 3" style={{ width: '220px', height: '300px', objectFit: 'cover', border: '4px solid #000', boxShadow: '6px 6px 0 var(--t4)', position: 'absolute', top: '40px', left: '300px', zIndex: 1 }} 
-            />
+              style={{ width: '220px', height: '300px', background: 'linear-gradient(135deg, #0a140a 0%, #0a2e1a 50%, #1b6934 100%)', border: '4px solid #000', boxShadow: '6px 6px 0 var(--t4)', position: 'absolute', top: '40px', left: '300px', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+            >
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#34d399', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-display)', fontSize: 24, color: '#000', fontWeight: 800 }}>N</div>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--t3)', textTransform: 'uppercase' }}>@nehamukherjee</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, color: '#34d399' }}>450K · Lifestyle</span>
+            </motion.div>
           </div>
         </div>
       </motion.div>

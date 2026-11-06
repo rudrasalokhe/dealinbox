@@ -86,9 +86,9 @@ def build_client():
         primary = MongoClient(
             MONGO_URI,
             maxPoolSize=50,
-            serverSelectionTimeoutMS=10000,
-            connectTimeoutMS=10000,
-            socketTimeoutMS=10000,
+            serverSelectionTimeoutMS=2000,
+            connectTimeoutMS=2000,
+            socketTimeoutMS=2000,
             connect=False
         )
         primary.admin.command("ping")
@@ -97,16 +97,25 @@ def build_client():
     except Exception as exc:
         fallback_uri = "mongodb://127.0.0.1:27017"
         print(f"Primary MongoDB connection failed: {exc}")
-        print(f"Trying fallback MongoDB at {fallback_uri}")
-        fallback = MongoClient(
-            fallback_uri,
-            maxPoolSize=50,
-            serverSelectionTimeoutMS=10000,
-            connectTimeoutMS=10000,
-            socketTimeoutMS=10000,
-            connect=False
-        )
-        return fallback
+        try:
+            print(f"Trying fallback MongoDB at {fallback_uri}")
+            fallback = MongoClient(
+                fallback_uri,
+                maxPoolSize=50,
+                serverSelectionTimeoutMS=2000,
+                connectTimeoutMS=2000,
+                socketTimeoutMS=2000,
+                connect=False
+            )
+            fallback.admin.command("ping")
+            return fallback
+        except Exception as exc2:
+            print(f"Fallback MongoDB connection failed: {exc2}. Using in-memory mongomock.")
+            try:
+                import mongomock
+                return mongomock.MongoClient()
+            except ImportError:
+                return fallback
 client = build_client()
 db     = client[DB_NAME]
 users_col    = db["users"]

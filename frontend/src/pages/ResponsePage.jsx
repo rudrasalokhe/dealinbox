@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Mail, Copy, Send, Sparkles, DollarSign, Check, Sliders, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Mail, Copy, Send, Sparkles, Check, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 export const ResponsePage = () => {
   const { eid } = useParams();
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [replyType, setReplyType] = useState('counter'); // interested, counter, clarify, decline, custom
-  const [customRate, setCustomRate] = useState('');
+  const [replyType, setReplyType] = useState('counter');
+  const [customRate, setCustomRate] = useState('45000');
   const [deliverables, setDeliverables] = useState({ reel: true, story: true, usage: false, exclusivity: false });
   const [responseText, setResponseText] = useState('');
   const [copied, setCopied] = useState(false);
@@ -21,7 +21,7 @@ export const ResponsePage = () => {
       .then((d) => {
         if (d.enquiry) {
           setData(d);
-          const initialRate = d.enquiry.budget?.replace(/[^0-9]/g, '') || '25000';
+          const initialRate = d.enquiry.budget?.replace(/[^0-9]/g, '') || '45000';
           setCustomRate(initialRate);
           generateText('counter', d.enquiry, initialRate, { reel: true, story: true, usage: false, exclusivity: false });
         }
@@ -31,16 +31,16 @@ export const ResponsePage = () => {
   }, [eid]);
 
   const generateText = (type, enq, rate, delivs) => {
-    if (!enq) return;
-    const contact = enq.contact_name || enq.brand_name || 'there';
-    const brand = enq.brand_name || 'your brand';
-    const platform = enq.platform || 'socials';
+    const e = enq || data?.enquiry || {};
+    const contact = e.contact_name || e.brand_name || 'Rudra';
+    const brand = e.brand_name || 'your brand';
+    const platform = e.platform || 'Instagram';
 
     const selectedDeliverablesList = [];
-    if (delivs.reel) selectedDeliverablesList.push('1x Dedicated Video/Reel');
-    if (delivs.story) selectedDeliverablesList.push('2x Story Amplification');
-    if (delivs.usage) selectedDeliverablesList.push('30-day Digital Ad Usage Rights');
-    if (delivs.exclusivity) selectedDeliverablesList.push('30-day Category Exclusivity');
+    if (delivs.reel) selectedDeliverablesList.push('1x Dedicated Reel (30-60s)');
+    if (delivs.story) selectedDeliverablesList.push('2x Story Frames with swipe-up/sticker');
+    if (delivs.usage) selectedDeliverablesList.push('30-day Paid Ad Usage Rights (+30% fee)');
+    if (delivs.exclusivity) selectedDeliverablesList.push('15-day Direct Category Exclusivity');
     const delivStr = selectedDeliverablesList.length > 0 ? selectedDeliverablesList.join(', ') : 'deliverables as requested';
 
     let text = '';
@@ -52,214 +52,226 @@ export const ResponsePage = () => {
       text = `Hi ${contact},\n\nThank you for reaching out regarding ${brand}! I'd love to explore this opportunity.\n\nTo help me provide an accurate package proposal, could you clarify:\n1. Exact deliverables required (${platform})\n2. Target go-live date and turnaround timeline\n3. Whether paid usage or ad rights are needed\n\nLooking forward to your response!\n\nBest regards`;
     } else if (type === 'decline') {
       text = `Hi ${contact},\n\nThank you for considering me for the ${brand} campaign! I really appreciate you reaching out.\n\nUnfortunately, I'm unable to take on this project at the moment due to current campaign commitments and content scheduling. I'd love to stay connected for future opportunities that align.\n\nWish you all the best with the launch!\n\nWarmly`;
-    } else {
-      text = responseText;
     }
     setResponseText(text);
   };
 
-  const handleTypeChange = (newType) => {
-    setReplyType(newType);
-    generateText(newType, data?.enquiry, customRate, deliverables);
+  const handleTypeChange = (type) => {
+    setReplyType(type);
+    generateText(type, data?.enquiry, customRate, deliverables);
   };
 
-  const handleRateChange = (val) => {
-    setCustomRate(val);
-    if (replyType === 'counter') generateText('counter', data?.enquiry, val, deliverables);
+  const handleRateChange = (r) => {
+    setCustomRate(r);
+    generateText(replyType, data?.enquiry, r, deliverables);
   };
 
-  const handleDeliverableToggle = (key) => {
-    const next = { ...deliverables, [key]: !deliverables[key] };
-    setDeliverables(next);
-    if (replyType === 'counter' || replyType === 'interested') generateText(replyType, data?.enquiry, customRate, next);
+  const handleDelivToggle = (key) => {
+    const updated = { ...deliverables, [key]: !deliverables[key] };
+    setDeliverables(updated);
+    generateText(replyType, data?.enquiry, customRate, updated);
   };
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(responseText).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard.writeText(responseText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSaveToNotes = async () => {
-    if (!responseText.trim()) return;
     setSavingNote(true);
     try {
       await fetch(`/enquiries/${eid}/notes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ text: `[Response Draft (${replyType.toUpperCase()})]:\n${responseText}` }),
+        body: JSON.stringify({ text: `[Generated Response]\n${responseText}` })
       });
-      setSavingNote(false);
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 2500);
     } catch {
+    } finally {
       setSavingNote(false);
     }
   };
 
-  if (loading) return <div style={{ padding: 60, textAlign: 'center', color: 'var(--t3)' }}><div className="spinner" style={{ marginBottom: 12 }} />Loading Deal Inbox Response Studio...</div>;
-  if (!data?.enquiry) return <div style={{ padding: 60, textAlign: 'center', color: 'var(--red)' }}>Deal not found.</div>;
-  const enq = data.enquiry;
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-16 text-neutral-400 space-y-3">
+        <div className="spinner" />
+        <p className="text-xs font-semibold">Loading pitch studio...</p>
+      </div>
+    );
+  }
+
+  const enq = data?.enquiry || {};
 
   return (
-    <div style={{ maxWidth: 960, margin: '0 auto' }}>
-      <Link to={`/enquiries/${eid}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--t3)', marginBottom: 20 }}>
-        <ArrowLeft size={16} /> Back to deal overview
+    <div className="space-y-6">
+      {/* Back Link */}
+      <Link
+        to={`/enquiries/${eid}`}
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to deal detail
       </Link>
 
-      <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-        <div>
-          <span className="os-pill" style={{ marginBottom: 8, display: 'inline-block' }}>PITCH &amp; RESPONSE STUDIO</span>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 48, fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 1 }}>Respond to {enq.brand_name}</h1>
-          <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: 11, textTransform: 'uppercase', marginTop: 8 }}>
-            Contact: {enq.contact_name} ({enq.email}) · Budget: <strong style={{ color: 'var(--green)' }}>{enq.budget || 'Open'}</strong>
-          </p>
+      {/* Header */}
+      <div>
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center font-bold">
+            <Sparkles className="w-4 h-4" />
+          </div>
+          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900">
+            Pitch & Response Studio
+          </h1>
         </div>
+        <p className="text-xs text-neutral-500 font-medium mt-1">
+          Draft winning rate counter-offers and pitch responses for {enq.brand_name || 'Brand'}.
+        </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: 20 }}>
-        {/* ── LEFT: Studio Form & Editor ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Response Type Selector */}
-          <div className="card">
-            <h2 className="card-title" style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Sparkles size={16} color="var(--accent)" /> Select Response Strategy
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column: Controls (5 cols) */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* Strategy Card */}
+          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
+            <h3 className="font-bold text-sm tracking-tight text-neutral-900">1. Negotiation Goal</h3>
+            <div className="grid grid-cols-2 gap-2">
               {[
-                { key: 'interested', label: '✅ Accept Deal', sub: 'Standard acceptance' },
-                { key: 'counter', label: '💬 Counter-Offer', sub: 'Propose custom rate' },
-                { key: 'clarify', label: '❓ Clarify Info', sub: 'Ask scope details' },
-                { key: 'decline', label: '🚫 Polite Decline', sub: 'Pass gracefully' },
-              ].map((t) => (
+                { key: 'counter', label: '💰 Counter-Offer', desc: 'Propose adjusted fee' },
+                { key: 'interested', label: '✅ Accept Brief', desc: 'Confirm alignment' },
+                { key: 'clarify', label: '❓ Clarify Scope', desc: 'Ask deliverables' },
+                { key: 'decline', label: '🚫 Polite Decline', desc: 'Keep relationship' }
+              ].map((opt) => (
                 <button
-                  key={t.key}
-                  onClick={() => handleTypeChange(t.key)}
-                  style={{
-                    padding: '12px 14px', borderRadius: 'var(--r-md)', textAlign: 'left',
-                    background: replyType === t.key ? 'var(--accent-soft)' : 'rgba(255,255,255,.02)',
-                    border: replyType === t.key ? '1px solid var(--accent)' : '1px solid var(--border)',
-                    cursor: 'pointer', transition: 'all .2s'
-                  }}
+                  key={opt.key}
+                  onClick={() => handleTypeChange(opt.key)}
+                  className={`p-3 rounded-2xl text-left transition border ${
+                    replyType === opt.key
+                      ? 'bg-[#111111] text-white border-neutral-900 shadow-sm'
+                      : 'bg-[#F8F8FA] border-neutral-200/80 text-neutral-800 hover:bg-neutral-100'
+                  }`}
                 >
-                  <strong style={{ fontSize: 13, color: replyType === t.key ? '#fff' : 'var(--t1)', display: 'block' }}>{t.label}</strong>
-                  <span style={{ fontSize: 11, color: 'var(--t3)' }}>{t.sub}</span>
+                  <p className="font-bold text-xs">{opt.label}</p>
+                  <p className={`text-[10px] mt-0.5 ${replyType === opt.key ? 'text-neutral-300' : 'text-neutral-400'}`}>
+                    {opt.desc}
+                  </p>
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Package Builder (for Counter-Offer) */}
+          {/* Rate & Deliverable Controls (for Counter) */}
           {replyType === 'counter' && (
-            <div className="card" style={{ background: 'rgba(79,110,247,.04)', border: '1px solid rgba(79,110,247,.2)' }}>
-              <h2 className="card-title" style={{ marginBottom: 14, display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Sliders size={16} color="var(--accent-hover)" /> Package &amp; Rate Customizer
-              </h2>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
-                <div className="fg" style={{ marginBottom: 0 }}>
-                  <label>Proposed Counter Rate (₹)</label>
+            <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
+              <h3 className="font-bold text-sm tracking-tight text-neutral-900">2. Target Rate Anchor</h3>
+              <div>
+                <label className="text-[10px] font-bold uppercase text-neutral-400 block mb-1">Proposed Fee (INR)</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-sm text-neutral-400">₹</span>
                   <input
                     type="number"
                     value={customRate}
                     onChange={(e) => handleRateChange(e.target.value)}
-                    placeholder="25000"
-                    style={{ fontSize: 15, fontWeight: 700, color: 'var(--green)' }}
+                    className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-full pl-8 pr-4 py-2 text-sm font-bold text-neutral-900 focus:outline-none"
                   />
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <span style={{ fontSize: 11, color: 'var(--t3)', textTransform: 'uppercase', fontWeight: 600 }}>Original Inquiry Budget</span>
-                  <strong style={{ fontSize: 15, color: '#fff', marginTop: 2 }}>{enq.budget || 'Not specified'}</strong>
                 </div>
               </div>
 
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--t2)', marginBottom: 8 }}>Included Deliverables &amp; Licensing:</div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <div className="space-y-2 pt-2">
+                <span className="text-[10px] font-bold uppercase text-neutral-400 block">Scope Inclusions</span>
                 {[
-                  { key: 'reel', label: '1x Dedicated Video/Reel' },
-                  { key: 'story', label: '2x Story Amplification' },
-                  { key: 'usage', label: '30-day Paid Ad Usage Rights' },
-                  { key: 'exclusivity', label: '30-day Category Exclusivity' },
-                ].map((item) => (
-                  <label key={item.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--t1)', cursor: 'pointer', background: 'rgba(255,255,255,.02)', padding: '8px 10px', borderRadius: 'var(--r-sm)', border: '1px solid var(--border)' }}>
+                  { key: 'reel', label: '1x Dedicated Reel / Short' },
+                  { key: 'story', label: '2x Story Frames with link sticker' },
+                  { key: 'usage', label: '30-day Paid Ad Whitelisting (+30%)' },
+                  { key: 'exclusivity', label: 'Direct Competitor Exclusivity' }
+                ].map((deliv) => (
+                  <label
+                    key={deliv.key}
+                    onClick={() => handleDelivToggle(deliv.key)}
+                    className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-neutral-50 cursor-pointer text-xs font-semibold text-neutral-700"
+                  >
                     <input
                       type="checkbox"
-                      checked={deliverables[item.key]}
-                      onChange={() => handleDeliverableToggle(item.key)}
-                      style={{ width: 'auto' }}
+                      checked={deliverables[deliv.key]}
+                      onChange={() => {}}
+                      className="rounded accent-black w-4 h-4 cursor-pointer"
                     />
-                    {item.label}
+                    <span>{deliv.label}</span>
                   </label>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Response Editor */}
-          <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-              <h2 className="card-title">Response Draft Editor</h2>
-              <span style={{ fontSize: 11, color: 'var(--t3)' }}>Editable text preview</span>
+          {/* Contract Guardrails Banner */}
+          <div className="bg-[#111111] text-white rounded-3xl p-5 shadow-sm space-y-3">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#7FE3B5]" />
+              <h4 className="font-bold text-xs uppercase tracking-wider text-[#7FE3B5]">AI Contract Guardrails</h4>
             </div>
-            <textarea
-              value={responseText}
-              onChange={(e) => setResponseText(e.target.value)}
-              rows={12}
-              style={{ fontSize: 13.5, lineHeight: 1.6, fontFamily: 'var(--font-ui)', padding: 16 }}
-            />
-
-            {/* Actions Bar */}
-            <div style={{ display: 'flex', gap: 10, marginTop: 16, flexWrap: 'wrap' }}>
-              <a
-                href={`mailto:${enq.email}?subject=Re: ${enq.brand_name} Collaboration Pitch&body=${encodeURIComponent(responseText)}`}
-                className="btn btn-primary"
-                style={{ flex: 1 }}
-              >
-                <Mail size={16} /> Open in Email Client
-              </a>
-              <button className="btn btn-secondary" onClick={copyToClipboard}>
-                <Copy size={16} /> {copied ? 'Copied to Clipboard!' : 'Copy Text'}
-              </button>
-              <button className="btn btn-secondary" onClick={handleSaveToNotes} disabled={savingNote}>
-                <Send size={16} /> {savingNote ? 'Saving...' : 'Save Draft to Deal Thread'}
-              </button>
-            </div>
-            {savedSuccess && (
-              <div style={{ marginTop: 10, fontSize: 12, color: 'var(--green)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                <CheckCircle2 size={14} /> Draft saved to negotiation notes thread!
-              </div>
-            )}
+            <ul className="text-[11px] text-neutral-300 space-y-1.5 leading-relaxed">
+              <li className="flex items-start gap-1.5">
+                <span className="text-[#7FE3B5] font-bold">✓</span> No perpetual rights — capped to 30 days
+              </li>
+              <li className="flex items-start gap-1.5">
+                <span className="text-[#7FE3B5] font-bold">✓</span> 50% advance retainer on brief confirmation
+              </li>
+              <li className="flex items-start gap-1.5">
+                <span className="text-[#7FE3B5] font-bold">✓</span> Two review rounds maximum included
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* ── RIGHT: Sidebar Context ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Brand Info */}
-          <div className="card">
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 12 }}>Campaign Summary</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12.5 }}>
-              <div><span style={{ color: 'var(--t3)' }}>Brand:</span> <strong style={{ color: '#fff' }}>{enq.brand_name}</strong></div>
-              <div><span style={{ color: 'var(--t3)' }}>Contact:</span> <strong style={{ color: '#fff' }}>{enq.contact_name}</strong></div>
-              <div><span style={{ color: 'var(--t3)' }}>Platform:</span> <strong style={{ color: '#fff' }}>{enq.platform || 'TBD'}</strong></div>
-              <div><span style={{ color: 'var(--t3)' }}>Timeline:</span> <strong style={{ color: '#fff' }}>{enq.timeline || 'Flexible'}</strong></div>
+        {/* Right Column: Output Editor (7 cols) */}
+        <div className="lg:col-span-7 bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <div>
+                <h3 className="font-bold text-sm tracking-tight text-neutral-900">Pitch Response Draft</h3>
+                <p className="text-[11px] text-neutral-400">Ready to copy and send to {enq.email || 'brand'}</p>
+              </div>
+              <button
+                onClick={copyToClipboard}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-full transition"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied to Clipboard!' : 'Copy Email'}
+              </button>
             </div>
+
+            <textarea
+              rows={14}
+              value={responseText}
+              onChange={(e) => setResponseText(e.target.value)}
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-4 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-neutral-900/10 leading-relaxed text-neutral-900 resize-none"
+            />
           </div>
 
-          {/* Original Brief */}
-          <div className="card">
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 10 }}>Original Brief</h3>
-            <p style={{ fontSize: 12.5, color: 'var(--t2)', lineHeight: 1.5, maxHeight: 180, overflowY: 'auto', whiteSpace: 'pre-wrap', background: 'rgba(255,255,255,.02)', padding: 10, borderRadius: 'var(--r-sm)', border: '1px solid var(--border)' }}>
-              {enq.brief}
-            </p>
-          </div>
+          <div className="flex items-center justify-between pt-2">
+            <button
+              onClick={handleSaveToNotes}
+              disabled={savingNote}
+              className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 flex items-center gap-1 transition"
+            >
+              {savedSuccess ? (
+                <span className="text-emerald-600 font-bold flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> Saved to negotiation thread
+                </span>
+              ) : (
+                <span>Save response to deal notes</span>
+              )}
+            </button>
 
-          {/* Tips */}
-          <div className="card" style={{ background: 'var(--gold-soft)', border: '1px solid var(--gold-border)' }}>
-            <strong style={{ fontSize: 12, color: 'var(--gold-strong)', display: 'block', marginBottom: 6 }}>💡 Pitch Pro Tip</strong>
-            <p style={{ fontSize: 12, color: 'var(--t2)', lineHeight: 1.5 }}>
-              Brands are 40% more likely to accept counter-offers when deliverables and usage terms are clearly listed upfront.
-            </p>
+            <a
+              href={`mailto:${enq.email || ''}?subject=${encodeURIComponent(`Collaboration: ${enq.brand_name || 'Brand'} x Creator Proposal`)}&body=${encodeURIComponent(responseText)}`}
+              className="flex items-center gap-1.5 px-5 py-2.5 bg-[#111111] hover:bg-black text-white text-xs font-bold rounded-full shadow-sm transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>Send via Email Client</span>
+            </a>
           </div>
         </div>
       </div>

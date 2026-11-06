@@ -1,248 +1,258 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { HeroEditorialStagger } from '../components/HeroEditorialStagger';
-import { CheckCircle2, ArrowRight } from 'lucide-react';
-
-const CheckIcon = ({ color = 'var(--green)' }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" style={{ width: 18, height: 18, flexShrink: 0 }}>
-    <circle cx="12" cy="12" r="9" /><path d="M8 12l3 3 5-6" />
-  </svg>
-);
+import { 
+  ArrowRight, Sparkles, Film, Tv, Repeat, CheckCircle2, ShieldCheck, 
+  TrendingUp, Users, ExternalLink 
+} from 'lucide-react';
 
 export const LandingPage = () => {
-  const tickerItems = [
-    { dot: '', text: <><strong>@priyasharma</strong> signed a ₹45,000 campaign with Mamaearth</> },
-    { dot: 'gold', text: <><strong>boAt</strong> sent a ₹75,000 brief to @techrohan</> },
-    { dot: 'green', text: <><strong>₹1.48 Cr+</strong> total deal volume processed on DealInbox this month</> },
-    { dot: '', text: <><strong>@nehamukherjee</strong> closed a 3-month retainer with Nykaa</> },
-    { dot: 'gold', text: <><strong>Myntra</strong> requested 4 Reels from @lifestyle_arav</> },
-  ];
-
-  const features = [
-    { icon: '🔗', title: 'One link, zero chaos', desc: 'Share your DealInbox link. Brands fill a proper brief — budget, timeline, deliverables — instead of a DM thread.' },
-    { icon: '📊', title: "Track every deal's journey", desc: 'A pipeline from first contact to paid. See exactly where every collaboration stands.' },
-    { icon: '💰', title: "Know exactly what you've earned", desc: 'Monthly breakdown, pending payments, lifetime value — numbers you can actually show anyone.' },
-    { icon: '🔔', title: 'Never miss a deadline', desc: 'A priority board flags urgent replies and payment follow-ups before anything falls through.' },
-    { icon: '✨', title: 'Look premium to every brand', desc: "A structured submission form signals you're serious. Better briefs mean better deals." },
-    { icon: '📱', title: 'Manage from anywhere', desc: 'Fully responsive. Review briefs, update statuses, and check earnings from your phone.' },
-  ];
-
-  const testimonials = [
-    { name: 'Priya S.', tag: '890K · Beauty', color: '#c2410c', initials: 'PS', text: "Before DealInbox I had a Notion doc, a spreadsheet, and forty unread DMs all tracking the same deals. First month in, I found a ₹18K deal I'd completely forgotten about." },
-    { name: 'Rohan K.', tag: '1.2M · Tech', color: '#2b52e0', initials: 'RK', text: "Brands fill in their budget upfront now, so I've stopped having the awkward money conversation. My average deal value went up 30% in three months." },
-    { name: 'Neha M.', tag: '450K · Lifestyle', color: '#178a4c', initials: 'NM', text: "I sent my DealInbox link to a top FMCG brand's marketing team. They called it the most professional outreach they'd seen from an indie creator — closed the deal that week." },
-  ];
-
   return (
-    <div style={{ background: 'var(--canvas)', color: 'var(--t1)', minHeight: '100vh', overflowX: 'hidden' }}>
-      {/* ── NAV ── */}
-      <nav className="lp-nav">
-        <Link to="/" className="lp-logo">
-          DealInbox
+    <div className="min-h-screen bg-[#F8F8FA] text-neutral-900 font-sans selection:bg-[#7FE3B5]">
+      {/* Navigation */}
+      <header className="sticky top-0 z-40 bg-[#F8F8FA]/80 backdrop-blur-md border-b border-neutral-200/60 px-6 lg:px-12 py-4 flex items-center justify-between">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            ⚡
+          </div>
+          <div>
+            <span className="font-extrabold text-base tracking-tight block leading-tight text-neutral-900">Dealinbox</span>
+            <span className="text-[10px] text-neutral-400 font-semibold tracking-wider uppercase">AI Deal CRM</span>
+          </div>
         </Link>
-        <div className="lp-nav-links">
-          <a href="#features">Features</a>
-          <a href="#testimonials">Creators</a>
-          <a href="#pricing">Pricing</a>
-        </div>
-        <div className="lp-nav-right">
-          <Link to="/login" className="btn btn-ghost btn-sm">Log in</Link>
-          <Link to="/signup" className="btn btn-primary btn-sm">Sign up free</Link>
-        </div>
-      </nav>
 
-      {/* ── LIVE TICKER ── */}
-      <div className="live-ticker-wrap">
-        <div className="live-ticker-track">
-          {[...tickerItems, ...tickerItems].map((t, i) => (
-            <div className="ticker-item" key={i}>
-              <span className={`ticker-dot ${t.dot}`} /> {t.text}
-            </div>
-          ))}
-        </div>
-      </div>
+        <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-neutral-600">
+          <a href="#features" className="hover:text-neutral-900 transition">Features</a>
+          <a href="#formats" className="hover:text-neutral-900 transition">Campaign Formats</a>
+          <a href="#copilot" className="hover:text-neutral-900 transition">AI Deal Copilot</a>
+          <a href="#pricing" className="hover:text-neutral-900 transition">Pricing</a>
+        </nav>
 
-      {/* ── HERO EDITORIAL STAGGER COMPONENT ── */}
-      <HeroEditorialStagger />
-
-      {/* ── PLATFORMS STRIP ── */}
-      <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        viewport={{ once: true }}
-        className="lp-social"
-      >
-        <p>Creators on these platforms manage brand deals with DealInbox</p>
-        <div className="lp-platforms">
-          {['YouTube', 'Instagram', 'Moj', 'Josh', 'LinkedIn'].map((p) => <span key={p}>{p}</span>)}
-        </div>
-      </motion.section>
-
-      {/* ── FEATURES GRID ── */}
-      <section className="lp-section" id="features">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="lp-section-head"
-        >
-          <span className="lp-section-eyebrow">FEATURES</span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 }}>
-            Built for how creators <span style={{ fontFamily: 'var(--font-ui)', fontStyle: 'normal', fontWeight: 800 }}>actually work</span>
-          </h2>
-          <p>No spreadsheets. No forgotten follow-ups. Just a clean, high-clarity deal pipeline.</p>
-        </motion.div>
-
-        <div className="lp-feature-grid">
-          {features.map((f, i) => (
-            <motion.article
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: i * 0.08 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -6, borderColor: 'var(--accent)' }}
-              className="lp-feature"
-            >
-              <div className="lp-feature-icon" style={{ fontSize: 22 }}>{f.icon}</div>
-              <h3>{f.title}</h3>
-              <p>{f.desc}</p>
-            </motion.article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ── */}
-      <section className="lp-section" id="testimonials">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="lp-section-head"
-        >
-          <span className="lp-section-eyebrow">CREATORS LOVE IT</span>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400 }}>
-            Real creators, <span style={{ fontFamily: 'var(--font-ui)', fontStyle: 'normal', fontWeight: 800 }}>real pipeline results</span>
-          </h2>
-          <p>Built from actual creator workflows, not generic productivity theory.</p>
-        </motion.div>
-
-        <div className="lp-test-grid">
-          {testimonials.map((t, i) => (
-            <motion.article
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: i * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -4 }}
-              className="lp-test-card"
-            >
-              <div className="lp-stars">★★★★★</div>
-              <p className="lp-test-text">"{t.text}"</p>
-              <div className="lp-test-user">
-                <div className="lp-test-av" style={{ background: t.color }}>{t.initials}</div>
-                <div><strong>{t.name}</strong><span>{t.tag}</span></div>
-              </div>
-            </motion.article>
-          ))}
-        </div>
-      </section>
-
-      {/* ── PRICING ── */}
-      <section className="lp-section" id="pricing">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true }}
-          className="lp-section-head"
-        >
-          <span className="lp-section-eyebrow">PRICING</span>
-          <h2>Simple, transparent pricing</h2>
-          <p>Start for free, upgrade when your deal volume scales.</p>
-        </motion.div>
-
-        <div className="lp-pricing-grid">
-          <motion.article
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="lp-price-card"
-          >
-            <span className="badge badge-accepted">Free</span>
-            <div className="lp-price">₹0 <small>/forever</small></div>
-            <p style={{ marginTop: 6, fontSize: 13, color: 'var(--t3)' }}>Everything to get started</p>
-            <hr className="divider" />
-            <ul className="lp-price-list">
-              <li><CheckIcon /> 1 public DealInbox link</li>
-              <li><CheckIcon /> Up to 20 active deals</li>
-              <li><CheckIcon /> Basic earnings tracker</li>
-              <li><CheckIcon /> Brand submission form</li>
-            </ul>
-            <Link to="/signup" className="btn btn-secondary btn-full" style={{ marginTop: 20 }}>Start for free</Link>
-          </motion.article>
-
-          <motion.article
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="lp-price-card pro"
-          >
-            <span className="badge" style={{ background: 'var(--gold-soft)', color: 'var(--gold)', border: '1px solid var(--gold-border)' }}>Most popular</span>
-            <div className="lp-price">₹199 <small>/month</small></div>
-            <p style={{ marginTop: 6, fontSize: 13, color: 'var(--t3)' }}>Everything in Free, plus</p>
-            <hr className="divider" />
-            <ul className="lp-price-list">
-              <li><CheckIcon color="var(--gold)" /> Unlimited active deals</li>
-              <li><CheckIcon color="var(--gold)" /> Advanced earnings analytics</li>
-              <li><CheckIcon color="var(--gold)" /> Priority board &amp; positioning tools</li>
-              <li><CheckIcon color="var(--gold)" /> Priority support</li>
-            </ul>
-            <Link to="/signup" className="btn btn-gold btn-full" style={{ marginTop: 20 }}>Start with Pro →</Link>
-            <p style={{ textAlign: 'center', marginTop: 10, fontSize: 11.5, color: 'var(--t4)' }}>No credit card required to sign up</p>
-          </motion.article>
-        </div>
-      </section>
-
-      {/* ── FINAL CTA ── */}
-      <motion.section
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className="lp-final"
-      >
-        <div>
-          <h2 style={{ fontFamily: 'var(--font-serif)', fontStyle: 'italic', fontWeight: 400, fontSize: '42px' }}>
-            Your next brand deal is <span style={{ fontFamily: 'var(--font-ui)', fontStyle: 'normal', fontWeight: 800 }}>waiting.</span>
-          </h2>
-          <p style={{ marginTop: 12 }}>Join 2,400+ Indian creators who actually know what's in their inbox.</p>
-          <Link to="/signup" className="btn btn-primary btn-xl" style={{ marginTop: 28, padding: '16px 36px' }}>
-            Create your free page <ArrowRight size={18} />
+        <div className="flex items-center gap-3">
+          <Link to="/login" className="px-4 py-2 text-xs font-semibold text-neutral-700 hover:text-neutral-900 transition">
+            Log in
           </Link>
-          <small style={{ display: 'block', marginTop: 16, color: 'var(--t4)' }}>No credit card required · Free forever plan · 2 min setup</small>
+          <Link
+            to="/signup"
+            className="flex items-center gap-1.5 bg-[#111111] hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full transition shadow-sm"
+          >
+            <span>Launch Free</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-      </motion.section>
+      </header>
 
-      {/* ── FOOTER ── */}
-      <footer className="lp-footer">
-        <div className="lp-footer-inner">
-          <div className="lp-footer-left">
-            <span className="lp-logo"><img src="/static/logo.jpeg" alt="" style={{ width: 20, height: 20, borderRadius: 4 }} /> DealInbox</span>
-            <span>© 2026 DealInbox. Made for Indian creators.</span>
+      {/* Hero Section */}
+      <section className="px-6 lg:px-12 pt-16 pb-20 max-w-6xl mx-auto text-center space-y-8">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-neutral-200/80 rounded-full text-xs font-bold text-neutral-700 shadow-sm">
+          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+          <span>Never Leave Money on the Table · Negotiate with AI</span>
+        </div>
+
+        <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight text-neutral-900 leading-[1.05]">
+          Your next brand deal,<br />
+          closed faster with AI.
+        </h1>
+
+        <p className="max-w-2xl mx-auto text-base sm:text-lg text-neutral-600 font-medium leading-relaxed">
+          The creator OS for sponsorships. Automated brief parsing, rate counter-offers, contract guardrails, and fair CPM benchmarks for modern creators.
+        </p>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <Link
+            to="/signup"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-[#111111] hover:bg-black text-white text-sm font-bold rounded-full shadow-lg transition active:scale-95"
+          >
+            <span>Create Your Free Workspace</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            to="/login"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-neutral-300 text-neutral-800 text-sm font-semibold rounded-full hover:bg-neutral-50 shadow-sm transition"
+          >
+            <span>Live Workspace Demo</span>
+          </Link>
+        </div>
+
+        {/* Campaign Formats Showcase (Lyf / Dstudio pastel grid) */}
+        <div id="formats" className="pt-16 text-left space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-extrabold tracking-tight text-neutral-900">Campaign Formats Built for Creators</h3>
+            <span className="text-xs font-semibold text-neutral-400">Structured deliverables · Zero DM chaos</span>
           </div>
-          <div className="lp-footer-right">
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <Link to="/login">For Brands</Link>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-[#7FE3B5] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
+                <Film className="w-4 h-4 text-neutral-900" />
+              </div>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
+                  <h4 className="font-bold text-lg tracking-tight leading-tight">Reels & Shorts</h4>
+                  <p className="text-xs text-neutral-850 mt-1 opacity-75">Fast turnaround</p>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#111111] text-white p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
+                <Tv className="w-4 h-4 text-white" />
+              </div>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-400">Plans</p>
+                  <h4 className="font-bold text-lg tracking-tight leading-tight">Dedicated Video</h4>
+                  <p className="text-xs text-neutral-400 mt-1">High CPM value</p>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#D4C3FF] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-neutral-900" />
+              </div>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
+                  <h4 className="font-bold text-lg tracking-tight leading-tight">Stories & Links</h4>
+                  <p className="text-xs text-neutral-850 mt-1 opacity-75">24h quick burst</p>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#FEF987] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
+              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
+                <Repeat className="w-4 h-4 text-neutral-900" />
+              </div>
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Plans</p>
+                  <h4 className="font-bold text-lg tracking-tight leading-tight">Brand Retainers</h4>
+                  <p className="text-xs text-neutral-850 mt-1 opacity-75">Predictable MRR</p>
+                </div>
+                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* Black Feature Banner: AI Copilot */}
+      <section id="copilot" className="px-6 lg:px-12 py-12 max-w-6xl mx-auto">
+        <div className="bg-[#111111] text-white rounded-3xl p-8 lg:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden">
+          <div className="space-y-4 max-w-xl text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-wider text-[#7FE3B5]">
+              <span className="w-2 h-2 rounded-full bg-[#7FE3B5] animate-pulse"></span>
+              <span>Care that fits your workflow · AI Deal Copilot</span>
+            </div>
+            <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+              AI Negotiator that scans contract traps & counters lowballs.
+            </h2>
+            <p className="text-sm text-neutral-400 leading-relaxed">
+              Never get locked into perpetual ad rights or uncompensated exclusivity. Dealinbox drafts respectful, high-converting counter proposals that raise creator deal sizes by 35%.
+            </p>
+            <div className="flex items-center gap-4 pt-2">
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-[#7FE3B5] text-neutral-950 font-bold text-xs rounded-full shadow transition hover:bg-[#6bd6a2]"
+              >
+                <span>Try Deal Copilot Free</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="w-full lg:w-96 bg-[#161C24] border border-neutral-800 rounded-3xl p-5 space-y-3 text-left shadow-2xl">
+            <div className="flex items-center gap-2.5 pb-2 border-b border-neutral-800">
+              <div className="w-7 h-7 rounded-full bg-violet-600 text-white flex items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5" />
+              </div>
+              <div>
+                <h5 className="text-xs font-bold">Deal Copilot</h5>
+                <p className="text-[10px] text-emerald-400 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
+                </p>
+              </div>
+            </div>
+            <div className="p-3 bg-[#1F2633] rounded-2xl text-xs space-y-1">
+              <p className="font-bold text-white text-xs">⚠️ Contract Guardrail Alert</p>
+              <p className="text-[11px] text-neutral-300">
+                Brand requested "Worldwide perpetuity ad usage". We recommend countering with 30-day Meta boost rights at +30% fee.
+              </p>
+            </div>
+            <div className="p-2.5 bg-neutral-900 rounded-2xl text-[11px] text-[#7FE3B5] font-semibold text-center">
+              ✓ Counter-offer template ready to copy
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Teaser */}
+      <section id="pricing" className="px-6 lg:px-12 py-16 max-w-6xl mx-auto text-center space-y-8">
+        <div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900">
+            Simple, transparent creator pricing
+          </h2>
+          <p className="text-xs text-neutral-500 font-medium mt-1">
+            Free forever to start. Upgrade to Pro when you're booking 3+ deals a month.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto text-left">
+          <div className="bg-white border border-neutral-200/80 rounded-3xl p-8 shadow-sm space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Starter</span>
+            <h3 className="text-3xl font-extrabold text-neutral-900">₹0 <span className="text-xs font-normal text-neutral-500">/ forever</span></h3>
+            <p className="text-xs text-neutral-600">Perfect for creators organizing incoming brand inquiries.</p>
+            <ul className="space-y-2 text-xs text-neutral-700 pt-2">
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Public intake portal</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Up to 20 active deals</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Standard reply templates</li>
+            </ul>
+            <Link to="/signup" className="block text-center w-full py-2.5 rounded-full border border-neutral-300 font-bold text-xs text-neutral-800 hover:bg-neutral-50 transition">
+              Get Started Free
+            </Link>
+          </div>
+
+          <div className="bg-[#111111] text-white rounded-3xl p-8 shadow-lg space-y-4">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#7FE3B5]">Creator Pro</span>
+            <h3 className="text-3xl font-extrabold text-white">₹199 <span className="text-xs font-normal text-neutral-400">/ month</span></h3>
+            <p className="text-xs text-neutral-300">For active creators scaling their sponsorship revenue.</p>
+            <ul className="space-y-2 text-xs text-neutral-300 pt-2">
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> Unlimited deal pipeline</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> 24/7 AI Deal Copilot Negotiator</li>
+              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> Contract trap & guardrail scanner</li>
+            </ul>
+            <Link to="/signup" className="block text-center w-full py-2.5 rounded-full bg-[#7FE3B5] text-neutral-950 font-bold text-xs hover:bg-[#6fd5a3] transition">
+              Launch Pro Workspace
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-neutral-200/80 px-6 lg:px-12 py-8 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+        <div className="flex items-center gap-2">
+          <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-[10px]">
+            ⚡
+          </div>
+          <span className="font-bold text-neutral-800">Dealinbox</span>
+          <span>© 2026 DealInbox Inc. All rights reserved.</span>
+        </div>
+        <div className="flex items-center gap-6 font-medium">
+          <Link to="/login" className="hover:text-neutral-700">Sign in</Link>
+          <Link to="/signup" className="hover:text-neutral-700">Create workspace</Link>
+          <a href="#copilot" className="hover:text-neutral-700">AI Deal Copilot</a>
         </div>
       </footer>
     </div>

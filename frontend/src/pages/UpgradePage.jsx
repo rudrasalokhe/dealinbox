@@ -1,153 +1,293 @@
-import React, { useState } from 'react';
-import { Sparkles, Check, Zap, Shield, TrendingUp, Compass, Download, Eye } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Check, Zap, Shield, TrendingUp, Compass, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = () => resolve(true);
+    s.onerror = () => resolve(false);
+    document.body.appendChild(s);
+  });
+}
+
 export const UpgradePage = () => {
-  const { user } = useAuth();
+  const { user, checkAuth } = useAuth();
   const [months, setMonths] = useState(1);
   const [upiTxn, setUpiTxn] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [rzpReady, setRzpReady] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payMsg, setPayMsg] = useState('');
 
   const prices = { 1: 199, 3: 499, 6: 899 };
   const selectedPrice = prices[months] || 199;
 
+  useEffect(() => {
+    loadRazorpayScript().then((ok) => setRzpReady(ok));
+  }, []);
+
   const comparisonRows = [
-    { feature: 'Active deals', free: 'Up to 20', pro: 'Unlimited' },
-    { feature: 'Public intake page', free: '✓', pro: '✓ + Custom domain' },
-    { feature: 'Priority heatmap', free: 'Basic', pro: 'Advanced scoring' },
-    { feature: 'AI Deal Copilot', free: '—', pro: '✓ Full access' },
-    { feature: 'CSV / Report export', free: '—', pro: '✓' },
-    { feature: 'Negotiation replay', free: '—', pro: '✓' },
-    { feature: 'Positioning engine', free: 'Basic', pro: 'Advanced + AI bio' },
+    { feature: 'Active deals & pipeline', free: 'Up to 20', pro: 'Unlimited' },
+    { feature: 'Public intake portal', free: 'Basic page', pro: 'Verified custom domain' },
+    { feature: 'Urgency heatmap matrix', free: 'Standard', pro: 'AI dynamic scoring' },
+    { feature: 'AI Deal Copilot negotiator', free: 'Limited tips', pro: 'Unlimited AI generation' },
+    { feature: 'Contract guardrail scanner', free: '—', pro: 'Full detection & alerts' },
+    { feature: 'Deal CSV & financial export', free: '—', pro: 'Instant 1-click export' },
+    { feature: 'Positioning CPM benchmarks', free: 'Basic tier', pro: 'Deep vertical benchmarks' },
   ];
+
+  const handleRazorpayPay = async () => {
+    if (!rzpReady) {
+      setPayMsg('Razorpay SDK loading. Please retry.');
+      return;
+    }
+    setPaying(true);
+    setPayMsg('');
+
+    try {
+      const res = await fetch('/upgrade/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ months }),
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      const options = {
+        key: data.key_id,
+        amount: data.amount,
+        currency: data.currency,
+        name: 'DealInbox Pro',
+        description: `${months}-Month Pro Membership`,
+        order_id: data.order_id,
+        handler: async (response) => {
+          try {
+            const verifyRes = await fetch('/upgrade/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_signature: response.razorpay_signature,
+                months,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              setPayMsg('🎉 Payment verified! Welcome to Pro.');
+              await checkAuth();
+            } else {
+              setPayMsg('Payment verification failed.');
+            }
+          } catch {
+            setPayMsg('Network error verifying payment.');
+          }
+        },
+        theme: { color: '#111111' },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } catch (err) {
+      setPayMsg(err.message || 'Payment initiation failed.');
+    } finally {
+      setPaying(false);
+    }
+  };
 
   const handleUpiSubmit = async (e) => {
     e.preventDefault();
     if (!upiTxn.trim()) return;
-    await fetch('/api/upgrade/upi-verify', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
-      body: JSON.stringify({ txn_id: upiTxn, months }),
-    });
-    setSubmitted(true);
+    try {
+      await fetch('/upgrade/upi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        credentials: 'include',
+        body: new URLSearchParams({ months, utr: upiTxn }),
+      });
+      setSubmitted(true);
+    } catch {
+      alert('Failed to submit transaction ID.');
+    }
   };
 
   return (
-    <div className="billing-shell">
-      {/* Hero */}
-      <div className="billing-hero">
-        <div className="db-eyebrow" style={{ fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>DealInbox Pro</div>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 56, fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 0.95, margin: '8px 0' }}>Supercharge your creator revenue.</h1>
-        <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: 13, textTransform: 'uppercase', maxWidth: 600, margin: '0 auto' }}>Unlock unlimited brand inquiries, AI copilot, analytics export, priority heatmap, and positioning tools.</p>
+    <div className="space-y-8 max-w-5xl">
+      {/* Header */}
+      <div className="space-y-1">
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D4C3FF]/50 text-[#3d1c82] rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Elevate Your Creator Business</span>
+        </div>
+        <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900">
+          Upgrade to DealInbox Pro
+        </h1>
+        <p className="text-xs text-neutral-500 font-medium">
+          Close bigger sponsorships, protect your rights with AI guardrails, and track revenue seamlessly.
+        </p>
       </div>
 
-      {/* Free pro window */}
-      {user?.free_pro_window && (
-        <div className="billing-banner">
-          <strong>🎉 Free Pro window active!</strong>
-          <p>You have Pro features enabled free until your trial ends. Upgrade now to keep access.</p>
+      {payMsg && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-emerald-800">
+          {payMsg}
         </div>
       )}
 
-      <div className="billing-layout">
-        {/* ── LEFT: Comparison table ── */}
-        <div>
-          <div className="card" style={{ marginBottom: 20 }}>
-            <h2 className="card-title" style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 16 }}>Plan Comparison</h2>
-            <div className="billing-table">
-              <div><span>Feature</span><span>Free</span><span>Pro ✨</span></div>
-              {comparisonRows.map((row, i) => (
-                <div key={i}>
-                  <span>{row.feature}</span>
-                  <span>{row.free}</span>
-                  <span>{row.pro}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Duration Selector */}
+      <div className="flex items-center justify-center gap-2 p-1.5 bg-white border border-neutral-200/80 rounded-full max-w-xs mx-auto shadow-sm">
+        {[
+          { m: 1, label: '1 Month', tag: '' },
+          { m: 3, label: '3 Months', tag: 'Save 15%' },
+          { m: 6, label: '6 Months', tag: 'Save 25%' },
+        ].map((t) => (
+          <button
+            key={t.m}
+            onClick={() => setMonths(t.m)}
+            className={`px-4 py-2 rounded-full text-xs font-bold transition flex items-center gap-1 ${
+              months === t.m
+                ? 'bg-[#111111] text-white shadow-sm'
+                : 'text-neutral-600 hover:text-neutral-900'
+            }`}
+          >
+            <span>{t.label}</span>
+          </button>
+        ))}
+      </div>
 
-          {/* Why upgrade */}
-          <div className="card">
-            <h2 className="card-title" style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 16 }}>Why creators upgrade</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {[
-                { icon: <Zap size={18} color="var(--accent)" />, title: 'Never lose a deal', desc: 'Unlimited active deals means no more archiving promising leads.' },
-                { icon: <TrendingUp size={18} color="var(--green)" />, title: 'Know your numbers', desc: 'Full CSV export for your accountant. Monthly earnings breakdowns.' },
-                { icon: <Compass size={18} color="var(--gold)" />, title: 'Position higher', desc: 'AI-powered bio suggestions that help you attract ₹50K+ brands.' },
-                { icon: <Shield size={18} color="var(--blue)" />, title: 'Negotiate smarter', desc: 'Replay and analyze past negotiations to improve future outcomes.' },
-              ].map((item, i) => (
-                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 10, background: 'rgba(255,255,255,.03)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{item.icon}</div>
-                  <div>
-                    <strong style={{ fontSize: 14, color: '#fff', display: 'block' }}>{item.title}</strong>
-                    <span style={{ fontSize: 12.5, color: 'var(--t3)' }}>{item.desc}</span>
-                  </div>
-                </div>
-              ))}
+      {/* Pricing Cards Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Free Plan Card */}
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 lg:p-8 shadow-sm flex flex-col justify-between space-y-6">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Starter</span>
+              <span className="text-[11px] font-bold px-3 py-1 bg-neutral-100 rounded-full text-neutral-600">
+                Current Plan
+              </span>
             </div>
+            <div>
+              <h3 className="text-3xl font-extrabold tracking-tight text-neutral-900">₹0</h3>
+              <p className="text-xs text-neutral-400 font-medium mt-1">Free forever for emerging creators</p>
+            </div>
+            <ul className="space-y-2.5 text-xs text-neutral-600">
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600" /> Up to 20 deal records
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600" /> Public brand intake page
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600" /> Basic urgency view
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600" /> Standard reply templates
+              </li>
+            </ul>
+          </div>
+          <div className="p-3 bg-neutral-50 rounded-2xl text-center text-xs font-semibold text-neutral-500">
+            Active Workspace
           </div>
         </div>
 
-        {/* ── RIGHT: Payment ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Duration selector */}
-          <div className="card">
-            <div className="checkout-label">Select Duration</div>
-            <div className="checkout-sub">Save more with longer plans.</div>
-            <div className="upi-month-opts">
-              {[{ m: 1, label: '1 month', price: '₹199' }, { m: 3, label: '3 months', price: '₹499', save: 'Save ₹98' }, { m: 6, label: '6 months', price: '₹899', save: 'Save ₹295' }].map((opt) => (
-                <div key={opt.m} className={`umo ${months === opt.m ? 'active' : ''}`} onClick={() => setMonths(opt.m)}>
-                  {opt.label}<br /><strong>{opt.price}</strong>
-                  {opt.save && <small style={{ color: 'var(--green)' }}>{opt.save}</small>}
-                </div>
-              ))}
+        {/* Pro Plan Card */}
+        <div className="bg-[#111111] text-white rounded-3xl p-6 lg:p-8 shadow-lg flex flex-col justify-between space-y-6 relative overflow-hidden">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#7FE3B5]">Creator Pro</span>
+              <span className="text-[11px] font-extrabold px-3 py-1 bg-[#7FE3B5] text-[#0d4a30] rounded-full uppercase">
+                Most Popular
+              </span>
             </div>
+            <div>
+              <div className="flex items-baseline gap-1">
+                <h3 className="text-4xl font-extrabold tracking-tight">₹{selectedPrice}</h3>
+                <span className="text-xs text-neutral-400">/{months} month{months > 1 ? 's' : ''}</span>
+              </div>
+              <p className="text-xs text-neutral-400 font-medium mt-1">Everything you need to scale revenue</p>
+            </div>
+            <ul className="space-y-2.5 text-xs text-neutral-300">
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#7FE3B5]" /> Unlimited deal pipeline & brands
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#7FE3B5]" /> 24/7 AI Deal Copilot & Negotiator
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#7FE3B5]" /> AI Contract guardrail & trap scanner
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#7FE3B5]" /> Priority urgency board with real-time alerts
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-[#7FE3B5]" /> 1-Click CSV financial exports
+              </li>
+            </ul>
           </div>
 
-          {/* Razorpay */}
-          <div className="card">
-            <div className="checkout-label">Pay Online</div>
-            <div className="checkout-sub">Cards, wallets, UPI, net banking</div>
+          <div className="space-y-3">
             <button
-              className="btn btn-gold btn-full"
-              onClick={() => {
-                if (window.Razorpay) {
-                  const rzp = new window.Razorpay({ key: 'rzp_test_placeholder', amount: selectedPrice * 100, currency: 'INR', name: 'DealInbox Pro', description: `${months}mo Pro plan`, handler: () => setSubmitted(true) });
-                  rzp.open();
-                }
-              }}
+              onClick={handleRazorpayPay}
+              disabled={paying}
+              className="w-full bg-[#7FE3B5] hover:bg-[#68d7a4] text-neutral-950 text-xs font-extrabold py-3 rounded-full flex items-center justify-center gap-2 transition shadow-md"
             >
-              <Sparkles size={16} /> Pay ₹{selectedPrice} with Razorpay
+              <Zap className="w-4 h-4 fill-current" />
+              <span>{paying ? 'Processing...' : `Upgrade Now · ₹${selectedPrice}`}</span>
             </button>
-          </div>
 
-          {/* UPI */}
-          <div className="card">
-            <div className="bill-sep"><span>or pay via UPI</span></div>
-            <div style={{ textAlign: 'center', marginBottom: 12 }}>
-              <div style={{ width: 120, height: 120, margin: '0 auto 8px', background: 'rgba(255,255,255,.06)', border: '1px solid var(--border)', borderRadius: 'var(--r-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--t4)', fontSize: 11 }}>
-                QR Code
-              </div>
-              <p style={{ fontSize: 11, color: 'var(--t3)' }}>Scan to pay ₹{selectedPrice}</p>
-            </div>
-            <a href={`upi://pay?pa=dealinbox@upi&pn=DealInbox&am=${selectedPrice}&cu=INR&tn=DealInbox_Pro_${months}mo`} className="btn btn-secondary btn-full btn-sm" style={{ marginBottom: 12 }}>
-              Open in UPI app
-            </a>
-
-            {submitted ? (
-              <div style={{ textAlign: 'center', padding: 16 }}>
-                <Check size={32} color="var(--green)" style={{ marginBottom: 8 }} />
-                <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--green)' }}>Payment submitted! We'll verify within 15 minutes.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleUpiSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div className="fg" style={{ marginBottom: 0 }}>
-                  <label>UPI Transaction ID</label>
-                  <input type="text" value={upiTxn} onChange={(e) => setUpiTxn(e.target.value)} placeholder="Enter 12-digit UPI ref" required />
+            {/* UPI manual option toggle */}
+            {!submitted ? (
+              <form onSubmit={handleUpiSubmit} className="pt-2 border-t border-neutral-800 space-y-2">
+                <span className="text-[10px] text-neutral-400 font-semibold block">Or pay via UPI (scan QR/VPA):</span>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Enter UPI UTR / Ref No."
+                    value={upiTxn}
+                    onChange={(e) => setUpiTxn(e.target.value)}
+                    className="flex-1 bg-white/10 border border-neutral-700 rounded-full px-3 py-1.5 text-xs text-white placeholder:text-neutral-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-1.5 bg-white/20 hover:bg-white/30 text-white rounded-full text-xs font-bold transition"
+                  >
+                    Submit
+                  </button>
                 </div>
-                <button type="submit" className="btn btn-primary btn-full btn-sm">Verify payment</button>
               </form>
+            ) : (
+              <div className="p-2.5 bg-emerald-950/60 border border-emerald-800 rounded-2xl text-[11px] text-emerald-300 text-center">
+                ✓ UTR submitted! Pro access will activate within 15 minutes.
+              </div>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Feature Comparison Table */}
+      <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 lg:p-8 shadow-sm space-y-4">
+        <h3 className="font-extrabold text-base tracking-tight text-neutral-900">
+          Feature Comparison
+        </h3>
+        <div className="divide-y divide-neutral-100 text-xs">
+          {comparisonRows.map((row, i) => (
+            <div key={i} className="py-3 flex items-center justify-between">
+              <span className="font-semibold text-neutral-700">{row.feature}</span>
+              <div className="flex items-center gap-8">
+                <span className="text-neutral-400 w-28 text-right">{row.free}</span>
+                <span className="font-bold text-[#0d4a30] bg-[#7FE3B5]/40 px-3 py-0.5 rounded-full w-40 text-center">
+                  {row.pro}
+                </span>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

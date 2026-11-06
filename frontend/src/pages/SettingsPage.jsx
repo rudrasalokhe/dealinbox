@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Save, Copy, ExternalLink } from 'lucide-react';
+import { Save, Copy, ExternalLink, Check, User, Sparkles } from 'lucide-react';
 
 export const SettingsPage = () => {
   const { user, refreshUser } = useAuth();
@@ -21,27 +21,56 @@ export const SettingsPage = () => {
 
   useEffect(() => {
     if (!user) return;
-    setName(user.name || ''); setBio(user.bio || ''); setNiche(user.niche || '');
-    setPlatform(user.platform || ''); setCollabEmail(user.collab_email || user.email || '');
-    setMinBudget(user.min_budget || ''); setResponseTime(user.response_time || '48 hours');
-    setInstagram(user.instagram || ''); setYoutube(user.youtube || ''); setFollowers(user.followers || '');
+    setName(user.name || '');
+    setBio(user.bio || '');
+    setNiche(user.niche || '');
+    setPlatform(user.platform || '');
+    setCollabEmail(user.collab_email || user.email || '');
+    setMinBudget(user.min_budget || '');
+    setResponseTime(user.response_time || '48 hours');
+    setInstagram(user.instagram || '');
+    setYoutube(user.youtube || '');
+    setFollowers(user.followers || '');
   }, [user]);
 
   const handleSubmit = async (e) => {
-    e.preventDefault(); setSubmitting(true); setMessage('');
+    e.preventDefault();
+    setSubmitting(true);
+    setMessage('');
     try {
       await fetch('/settings', {
-        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ name, bio, niche, platform, collab_email: collabEmail, min_budget: minBudget, response_time: responseTime, instagram, youtube, followers })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          name,
+          bio,
+          niche,
+          platform,
+          collab_email: collabEmail,
+          min_budget: minBudget,
+          response_time: responseTime,
+          instagram,
+          youtube,
+          followers
+        })
       });
-      setSubmitting(false); setMessage('Profile saved successfully!'); refreshUser?.();
-    } catch { setSubmitting(false); setMessage('Failed to save profile.'); }
+      setSubmitting(false);
+      setMessage('Profile updated successfully!');
+      refreshUser?.();
+      setTimeout(() => setMessage(''), 3000);
+    } catch {
+      setSubmitting(false);
+      setMessage('Failed to save profile.');
+    }
   };
 
   const collabUrl = `${window.location.origin}/@${user?.username || 'handle'}`;
-  const copyLink = () => { navigator.clipboard.writeText(collabUrl).then(() => { setCopied(true); setTimeout(() => setCopied(false), 2000); }); };
+  const copyLink = () => {
+    navigator.clipboard.writeText(collabUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
-  /* profile completion */
   const fields = [name, bio, niche, platform, followers, instagram || youtube, minBudget, collabEmail];
   const filled = fields.filter(Boolean).length;
   const pct = Math.round((filled / fields.length) * 100);
@@ -50,96 +79,162 @@ export const SettingsPage = () => {
   const timeOpts = ['24 hours', '48 hours', '72 hours', '1 week', '2 weeks'];
 
   return (
-    <div>
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 48, fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 1 }}>Profile &amp; Settings</h1>
-        <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: 11, textTransform: 'uppercase', marginTop: 8 }}>Customize your creator page and sponsorship preferences.</p>
+    <div className="space-y-6 max-w-4xl">
+      {/* Header */}
+      <div>
+        <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900">
+          Profile & Settings
+        </h1>
+        <p className="text-xs text-neutral-500 font-medium mt-1">
+          Customize your public collaboration page and deal intake preferences.
+        </p>
       </div>
 
-      {message && <div style={{ padding: 12, borderRadius: 'var(--r-sm)', background: 'var(--green-soft)', border: '1px solid var(--green)', color: 'var(--green)', fontSize: 13, marginBottom: 20 }}>{message}</div>}
-
-      <div className="settings-layout">
-        {/* ── Sidebar nav ── */}
-        <div className="settings-card" style={{ height: 'fit-content', position: 'sticky', top: 80 }}>
-          <h2 style={{ fontSize: 14 }}>Workspace setup</h2>
-          <div style={{ fontSize: 12, color: 'var(--t3)', marginBottom: 8 }}>Profile completion</div>
-          <div className="mini-progress"><i style={{ width: `${pct}%` }} /></div>
-          <div style={{ fontSize: 12, fontWeight: 600, color: pct >= 80 ? 'var(--green)' : 'var(--accent)', marginBottom: 16 }}>{pct}% complete</div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Creator Profile</button>
-            <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Social Links</button>
-            <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Preferences</button>
-            <button className="btn btn-ghost btn-sm" style={{ justifyContent: 'flex-start' }}>Account</button>
-          </div>
+      {message && (
+        <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <Check className="w-4 h-4 text-emerald-600" />
+          <span>{message}</span>
         </div>
+      )}
 
-        {/* ── Main form ── */}
-        <div className="settings-card">
-          {/* Collaboration link */}
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 16 }}>Your Collaboration Link</h2>
-          <div className="link-row" style={{ marginBottom: 20 }}>
-            <span className="link-text">{collabUrl}</span>
-            <button className="btn btn-secondary btn-sm" onClick={copyLink}><Copy size={14} /> {copied ? 'Copied!' : 'Copy'}</button>
-            <a href={collabUrl} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm"><ExternalLink size={14} /></a>
-          </div>
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 16 }}>Creator Profile</h2>
-            <div className="form-row-2">
-              <div className="fg"><label>Display Name</label><input type="text" value={name} onChange={(e) => setName(e.target.value)} required /></div>
-              <div className="fg"><label>Collab Email</label><input type="email" value={collabEmail} onChange={(e) => setCollabEmail(e.target.value)} required /></div>
-            </div>
-            <div className="fg"><label>Bio</label><textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Tell brands about your audience and content style..." /></div>
-
-            <div className="form-row-2">
-              <div className="fg"><label>Niche</label><input type="text" value={niche} onChange={(e) => setNiche(e.target.value)} placeholder="Beauty / Tech / Lifestyle" /></div>
-              <div className="fg"><label>Primary Platform</label><input type="text" value={platform} onChange={(e) => setPlatform(e.target.value)} placeholder="Instagram / YouTube" /></div>
-            </div>
-            <div className="form-row-2">
-              <div className="fg"><label>Follower Count</label><input type="text" value={followers} onChange={(e) => setFollowers(e.target.value)} placeholder="50,000+" /></div>
-              <div className="fg"><label>Instagram Handle</label><input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="@yourhandle" /></div>
-            </div>
-            <div className="form-row-2">
-              <div className="fg"><label>YouTube Channel</label><input type="text" value={youtube} onChange={(e) => setYoutube(e.target.value)} placeholder="youtube.com/@yourchannel" /></div>
-              <div className="fg"><label>Minimum Budget</label>
-                <select value={minBudget} onChange={(e) => setMinBudget(e.target.value)}>
-                  <option value="">Select minimum</option>
-                  {budgetOpts.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
-              </div>
-            </div>
-            <div className="fg"><label>Typical Response Time</label>
-              <select value={responseTime} onChange={(e) => setResponseTime(e.target.value)}>
-                {timeOpts.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
-                <Save size={16} /> {submitting ? 'Saving...' : 'Save Profile'}
-              </button>
-              <a href={collabUrl} target="_blank" rel="noreferrer" className="btn btn-secondary">
-                <ExternalLink size={16} /> Preview public page
-              </a>
-            </div>
-          </form>
+      {/* Public Page Share Card */}
+      <div className="bg-[#111111] text-white rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+        <div className="space-y-1">
+          <span className="text-[10px] font-bold tracking-wider uppercase text-[#7FE3B5]">Your Public Collab Link</span>
+          <p className="text-sm font-bold text-white tracking-tight">{collabUrl}</p>
+          <p className="text-xs text-neutral-400">Put this link in your Instagram & YouTube bio to receive structured deals.</p>
         </div>
-
-        {/* ── Account sidebar ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="settings-card">
-            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 16 }}>Account &amp; Billing</h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div className="df-row"><span className="df-label">Plan</span><span className="df-value"><span className="plan-badge">{(user?.plan || 'free').toUpperCase()}</span></span></div>
-              {user?.plan === 'pro' && user?.pro_expiry && <div className="df-row"><span className="df-label">Pro expires</span><span className="df-value">{user.pro_expiry}</span></div>}
-              <div className="df-row"><span className="df-label">Email</span><span className="df-value">{user?.email}</span></div>
-              <div className="df-row"><span className="df-label">Username</span><span className="df-value">@{user?.username}</span></div>
-              <div className="df-row"><span className="df-label">Joined</span><span className="df-value">{user?.joined || 'N/A'}</span></div>
-            </div>
-          </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={copyLink}
+            className="flex items-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-full text-xs font-semibold transition"
+          >
+            {copied ? <Check className="w-3.5 h-3.5 text-[#7FE3B5]" /> : <Copy className="w-3.5 h-3.5" />}
+            <span>{copied ? 'Copied Link!' : 'Copy Link'}</span>
+          </button>
+          <a
+            href={collabUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1.5 px-4 py-2 bg-white text-black hover:bg-neutral-100 rounded-full text-xs font-bold transition shadow"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>Preview</span>
+          </a>
         </div>
       </div>
+
+      {/* Profile Form Card */}
+      <form onSubmit={handleSubmit} className="bg-white border border-neutral-200/80 rounded-3xl p-6 lg:p-8 shadow-sm space-y-6">
+        <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
+          <div>
+            <h3 className="font-bold text-base tracking-tight text-neutral-900">Creator Details</h3>
+            <p className="text-xs text-neutral-400">Information displayed on your brand intake form</p>
+          </div>
+          <span className="text-xs font-extrabold text-[#0d4a30] bg-[#7FE3B5]/40 px-3 py-1 rounded-full">
+            {pct}% Complete
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Display Name</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Rudra Panday"
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Collab Inquiries Email</label>
+            <input
+              type="email"
+              value={collabEmail}
+              onChange={(e) => setCollabEmail(e.target.value)}
+              placeholder="e.g. deals@rudra.com"
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Primary Content Niche</label>
+            <input
+              type="text"
+              value={niche}
+              onChange={(e) => setNiche(e.target.value)}
+              placeholder="e.g. Lifestyle, Tech, Fashion"
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Audience Reach</label>
+            <input
+              type="text"
+              value={followers}
+              onChange={(e) => setFollowers(e.target.value)}
+              placeholder="e.g. 150k Instagram, 80k YouTube"
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Minimum Deal Budget</label>
+            <select
+              value={minBudget}
+              onChange={(e) => setMinBudget(e.target.value)}
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            >
+              <option value="">Select minimum budget threshold</option>
+              {budgetOpts.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-neutral-700 block mb-1">Expected Response Time</label>
+            <select
+              value={responseTime}
+              onChange={(e) => setResponseTime(e.target.value)}
+              className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3 text-xs text-neutral-900"
+            >
+              {timeOpts.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-bold text-neutral-700 block mb-1">Bio / Media Kit Intro</label>
+          <textarea
+            rows={3}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Tell brands what makes your audience unique and what campaign formats you excel at..."
+            className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-3.5 text-xs text-neutral-900 resize-none"
+          />
+        </div>
+
+        <div className="pt-2 flex justify-end">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="flex items-center gap-2 px-6 py-2.5 bg-[#111111] hover:bg-black text-white text-xs font-bold rounded-full shadow-sm transition disabled:opacity-50"
+          >
+            <Save className="w-3.5 h-3.5" />
+            <span>{submitting ? 'Saving Profile...' : 'Save Changes'}</span>
+          </button>
+        </div>
+      </form>
     </div>
   );
 };

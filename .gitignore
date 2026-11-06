@@ -1,11 +1,31 @@
+# Environment & Secrets
 .env
+.env.*
+!.env.example
+
+# Python
 __pycache__/
-*.pyc
-*.pyo
-.DS_Store
-venv/
+*.py[cod]
+*$py.class
+*.so
+.Python
 env/
+venv/
+ENV/
 *.egg-info/
-dist/
-build/
-!static/dist/
+
+# Node & Frontend
+node_modules/
+frontend/node_modules/
+.npm
+.vite/
+frontend/.vite/
+frontend/.vite-temp/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

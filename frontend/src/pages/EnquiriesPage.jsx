@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Filter, Star, Search, Download, Trash2, Tag, ChevronRight } from 'lucide-react';
+import { Filter, Star, Search, Download, ChevronRight, Briefcase, Sparkles } from 'lucide-react';
 
 export const EnquiriesPage = () => {
   const [data, setData] = useState(null);
@@ -25,77 +25,127 @@ export const EnquiriesPage = () => {
     loadData(statusFilter);
   }, [statusFilter]);
 
-  if (loading && !data) return <div style={{ padding: '40px', color: 'var(--t3)' }}>Loading brand opportunities...</div>;
+  if (loading && !data) {
+    return (
+      <div className="flex flex-col items-center justify-center p-16 text-neutral-400 space-y-3">
+        <div className="spinner" />
+        <p className="text-xs font-semibold">Loading brand opportunities...</p>
+      </div>
+    );
+  }
 
   const filteredEnquiries = (data?.enquiries || []).filter((e) =>
-    search ? (e.brand_name + ' ' + e.contact_name + ' ' + e.email + ' ' + e.brief).toLowerCase().includes(search.toLowerCase()) : true
+    search ? (e.brand_name + ' ' + e.contact_name + ' ' + e.email + ' ' + (e.brief || '')).toLowerCase().includes(search.toLowerCase()) : true
   );
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '48px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 1 }}>Brand Opportunities</h1>
-          <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: '11px', textTransform: 'uppercase' }}>Track, negotiate, and organize incoming sponsorship inquiries.</p>
+          <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900">
+            Brand Opportunities
+          </h1>
+          <p className="text-xs text-neutral-500 font-medium mt-1">
+            Track, negotiate, and organize incoming sponsorship inquiries with AI.
+          </p>
         </div>
-        <a href="/enquiries/export" className="btn btn-secondary btn-sm">
-          <Download size={14} /> Export CSV
+        <a
+          href="/enquiries/export"
+          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-neutral-300 rounded-full text-xs font-semibold text-neutral-700 hover:bg-neutral-50 shadow-sm transition shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export CSV</span>
         </a>
       </div>
 
-      {/* Filter Tabs & Search */}
-      <div className="card" style={{ padding: '16px', marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-        <div style={{ display: 'flex', gap: '6px', overflowX: 'auto' }}>
-          <button onClick={() => setStatusFilter('')} className={`btn btn-sm ${statusFilter === '' ? 'btn-primary' : 'btn-secondary'}`}>
+      {/* Filter Tabs & Search Card */}
+      <div className="bg-white border border-neutral-200/80 rounded-3xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 custom-scrollbar">
+          <button
+            onClick={() => setStatusFilter('')}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition shrink-0 ${
+              statusFilter === ''
+                ? 'bg-[#111111] text-white shadow-sm'
+                : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+            }`}
+          >
             All ({data?.counts?.all || 0})
           </button>
           {data?.statuses?.map((st) => (
-            <button key={st.key} onClick={() => setStatusFilter(st.key)} className={`btn btn-sm ${statusFilter === st.key ? 'btn-primary' : 'btn-secondary'}`}>
+            <button
+              key={st.key}
+              onClick={() => setStatusFilter(st.key)}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition shrink-0 ${
+                statusFilter === st.key
+                  ? 'bg-[#111111] text-white shadow-sm'
+                  : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+              }`}
+            >
               {st.label} ({data?.counts?.[st.key] || 0})
             </button>
           ))}
         </div>
 
-        <div style={{ width: '240px', position: 'relative' }}>
+        <div className="relative w-full md:w-64 shrink-0">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
-            placeholder="Filter brands..."
+            placeholder="Search deals..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            style={{ paddingLeft: '32px', height: '36px', fontSize: '12.5px' }}
+            className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-full pl-9 pr-4 py-1.5 text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 placeholder:text-neutral-400"
           />
-          <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--t3)' }} />
         </div>
       </div>
 
       {/* Opportunities List */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div className="space-y-3">
         {filteredEnquiries.length === 0 ? (
-          <div className="card" style={{ textAlign: 'center', padding: '48px 24px', color: 'var(--t3)' }}>
-            <p style={{ fontSize: '15px' }}>No brand opportunities found in this view.</p>
+          <div className="bg-white border border-neutral-200/80 rounded-3xl p-12 text-center text-neutral-400 space-y-2">
+            <Briefcase className="w-8 h-8 mx-auto text-neutral-300" />
+            <p className="text-sm font-semibold text-neutral-700">No brand opportunities found in this view.</p>
+            <p className="text-xs text-neutral-400">Share your public collab link to start receiving inbound deals!</p>
           </div>
         ) : (
           filteredEnquiries.map((enq) => (
-            <div key={enq.id} className="card" style={{ padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '0', background: 'var(--accent-soft)', border: '2px solid var(--border-strong)', color: 'var(--accent-hover)', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px' }}>
+            <div
+              key={enq.id}
+              className="bg-white border border-neutral-200/80 rounded-3xl p-5 shadow-sm hover:shadow-md transition flex flex-col md:flex-row md:items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-11 h-11 rounded-2xl bg-[#7FE3B5]/40 text-[#0d4a30] font-extrabold text-base flex items-center justify-center shrink-0">
                   {enq.brand_name ? enq.brand_name[0].toUpperCase() : 'B'}
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '15px', fontWeight: 700, color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    {enq.brand_name} {enq.starred && <Star size={14} color="var(--gold)" fill="var(--gold)" />}
-                  </h3>
-                  <p style={{ fontSize: '12.5px', color: 'var(--t3)', marginTop: '2px' }}>
-                    {enq.contact_name} ({enq.email}) · {enq.platform} · <strong style={{ color: 'var(--green)' }}>{enq.budget}</strong>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-sm font-bold text-neutral-900">
+                      {enq.brand_name}
+                    </h3>
+                    {enq.starred && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-neutral-100 text-neutral-600">
+                      {enq.platform || 'Instagram'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-neutral-500 font-medium mt-1">
+                    {enq.contact_name} ({enq.email}) · Budget:{' '}
+                    <span className="font-extrabold text-[#0d4a30] bg-[#7FE3B5]/40 px-2 py-0.5 rounded-full text-[11px] ml-1">
+                      {enq.budget || 'TBD'}
+                    </span>
                   </p>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <span className={`badge badge-${enq.status}`}>{enq.status_label}</span>
-                <span style={{ fontSize: '12px', color: 'var(--t4)' }}>{enq.created_at_fmt}</span>
-                <Link to={`/enquiries/${enq.id}`} className="btn btn-secondary btn-sm">
-                  View <ChevronRight size={14} />
+              <div className="flex items-center gap-3 self-end md:self-center">
+                <span className="text-xs font-semibold px-3 py-1 rounded-full bg-neutral-100 text-neutral-700 capitalize">
+                  {enq.status ? enq.status.replace('_', ' ') : 'New'}
+                </span>
+                <Link
+                  to={`/enquiries/${enq.id}`}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-[#111111] hover:bg-black text-white text-xs font-semibold rounded-full transition shadow-sm"
+                >
+                  <span>Open Deal</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
             </div>

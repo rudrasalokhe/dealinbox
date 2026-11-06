@@ -3,169 +3,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08080e">
-  <title>{% block title %}DealInbox{% endblock %}</title>
+  <title>{% block title %}Dealinbox - AI Deal CRM{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=Instrument+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F8F8FA;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #374151;
+      border-radius: 4px;
+    }
+  </style>
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="text-neutral-900 antialiased flex min-h-screen {% block body_class %}{% endblock %}">
 
 {% if session.uid %}
-<div class="os-shell">
-  <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle menu">☰</button>
-
-  <aside class="os-sidebar sidebar">
-    <div class="os-brand">
-      <img src="{{ url_for('static', filename='logo.jpeg') }}" alt="logo">
-      <div>
-        <strong>DealInbox</strong>
-        <span>Deal workspace for creators</span>
+  <!-- Sidebar -->
+  <aside class="w-64 bg-[#F8F8FA] border-r border-neutral-200/80 flex flex-col justify-between p-6 shrink-0 fixed inset-y-0 left-0 z-20">
+    <div class="space-y-6">
+      <!-- Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          ⚡
+        </div>
+        <div>
+          <span class="font-extrabold text-base tracking-tight block leading-tight text-neutral-900">Dealinbox</span>
+          <span class="text-[10px] text-neutral-400 font-semibold tracking-wider uppercase">AI Deal CRM</span>
+        </div>
       </div>
-    </div>
 
-    <div class="os-user">
-      <div class="os-av">{{ session.name[0].upper() if session.name else 'U' }}</div>
-      <div>
-        <p>{{ session.name }}</p>
-        <small>@{{ session.username }}</small>
+      <!-- User Profile Card -->
+      <div class="flex items-center gap-3 p-2 rounded-2xl bg-white border border-neutral-200/60 shadow-sm">
+        <div class="w-10 h-10 rounded-full bg-[#1E3A34] text-white flex items-center justify-center font-bold text-sm shrink-0">
+          {{ session.name[0].upper() if session.name else 'R' }}
+        </div>
+        <div class="truncate">
+          <p class="text-xs font-bold leading-tight truncate text-neutral-900">{{ session.name or 'Creator' }}</p>
+          <p class="text-[11px] text-neutral-400 font-medium truncate">@{{ session.username or 'creator' }}</p>
+        </div>
       </div>
-    </div>
 
-    <div class="os-nav-group">
-      <p class="os-nav-label">Workspace</p>
-      <nav class="os-nav">
-        <a href="{{ url_for('dashboard') }}" class="os-link {% if request.path == '/dashboard' %}active{% endif %}">Dashboard</a>
-        <a href="{{ url_for('enquiries_page') }}" class="os-link {% if '/enquir' in request.path %}active{% endif %}">Brand Opportunities{% set new_c = new_enquiry_count() %}{% if new_c %}<span>{{ new_c }}</span>{% endif %}</a>
-        <a href="{{ url_for('heatmap_page') }}" class="os-link {% if request.path == '/heatmap' %}active{% endif %}">Priority Board</a>
-        <a href="{{ url_for('analytics') }}" class="os-link {% if request.path == '/analytics' %}active{% endif %}">Creator Earnings</a>
-      </nav>
-    </div>
+      <!-- Navigation: Workspace -->
+      <div class="space-y-1">
+        <p class="text-[10px] font-bold tracking-wider text-neutral-400 uppercase px-3 mb-2">Workspace</p>
+        <a href="{{ url_for('dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if request.path == '/dashboard' %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('enquiries_page') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if '/enquir' in request.path %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="briefcase" class="w-4 h-4"></i>
+          <span>Brand Opportunities</span>
+        </a>
+        <a href="{{ url_for('heatmap_page') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if request.path == '/heatmap' %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="flame" class="w-4 h-4"></i>
+          <span>Urgency Board</span>
+        </a>
+        <a href="{{ url_for('analytics') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if request.path == '/analytics' %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Earnings Studio</span>
+        </a>
+      </div>
 
-    <div class="os-nav-group">
-      <p class="os-nav-label">Growth</p>
-      <nav class="os-nav">
-        <a href="{{ url_for('positioning') }}" class="os-link {% if request.path == '/positioning' %}active{% endif %}">Positioning</a>
-        <a href="{{ url_for('settings') }}" class="os-link {% if request.path == '/settings' %}active{% endif %}">Profile &amp; Settings</a>
+      <!-- Navigation: Growth & Tools -->
+      <div class="space-y-1">
+        <p class="text-[10px] font-bold tracking-wider text-neutral-400 uppercase px-3 mb-2">Growth & Tools</p>
+        <a href="{{ url_for('positioning') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if request.path == '/positioning' %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>Positioning</span>
+        </a>
+        <a href="{{ url_for('settings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full font-semibold text-xs transition {% if request.path == '/settings' %}bg-[#7FE3B5]/40 text-[#0d4a30]{% else %}text-neutral-600 hover:bg-neutral-200/50{% endif %}">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Profile & Settings</span>
+        </a>
         {% if session.get('plan','free') != 'pro' %}
-        <a href="{{ url_for('upgrade') }}" class="os-link os-link-upgrade {% if request.path == '/upgrade' %}active{% endif %}">Upgrade to Pro</a>
+        <a href="{{ url_for('upgrade') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-full bg-[#D4C3FF]/50 text-[#3d1c82] font-semibold text-xs transition hover:bg-[#D4C3FF]/70">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Upgrade to Pro</span>
+        </a>
         {% endif %}
-      </nav>
+      </div>
     </div>
 
-    <div class="os-sidebar-foot">
-      <a href="{{ url_for('public_page', username=session.username) }}" target="_blank" class="os-link">↗ Public collab page</a>
-      <a href="{{ url_for('logout') }}" class="os-link">→ Log out</a>
+    <!-- Bottom Actions -->
+    <div class="space-y-2 pt-4 border-t border-neutral-200/60">
+      <a href="{{ url_for('public_page', username=session.username) }}" target="_blank" class="flex items-center gap-2.5 px-3 py-2 text-neutral-600 hover:text-neutral-900 font-medium text-xs transition rounded-full hover:bg-neutral-100">
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+        <span>Public collab page</span>
+      </a>
+      <a href="{{ url_for('logout') }}" class="flex items-center gap-2.5 px-3 py-2 text-rose-500 hover:text-rose-600 font-medium text-xs transition rounded-full hover:bg-rose-50">
+        <i data-lucide="log-out" class="w-4 h-4"></i>
+        <span>Log out</span>
+      </a>
     </div>
   </aside>
 
-  <main class="os-main">
-    <header class="os-topbar">
-      <button class="cmd-btn" onclick="toggleCommandBar()">⌘K &nbsp; Jump to brands, deals, reminders</button>
-      <div class="os-top-actions">
-        <a class="os-pill" href="{{ url_for('settings') }}">{{ session.get("plan", "free")|upper }} PLAN</a>
-        {% if session.get('plan','free') != 'pro' %}<a href="{{ url_for('upgrade') }}" class="btn btn-primary btn-sm">Upgrade</a>{% endif %}
+  <!-- Main Content Wrapper -->
+  <main class="ml-64 flex-1 p-8 lg:p-10 space-y-8 max-w-7xl min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 flex-1 max-w-lg">
+        <div class="relative w-full">
+          <i data-lucide="search" class="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400"></i>
+          <input
+            type="text"
+            placeholder="Search opportunities, brands..."
+            class="w-full bg-white border border-neutral-300 rounded-full pl-10 pr-4 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-neutral-900/10 placeholder:text-neutral-400 shadow-sm"
+          >
+        </div>
+        <button class="flex items-center gap-1.5 px-4 py-2 bg-white border border-neutral-300 rounded-full text-xs font-semibold text-neutral-700 hover:bg-neutral-50 shadow-sm shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-neutral-600"></i>
+          AI Brief Analyzer
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="px-3.5 py-1.5 bg-neutral-100 border border-neutral-200 rounded-full text-[11px] font-bold tracking-wider text-neutral-700 uppercase">
+          {{ session.get('plan','free')|upper }} PLAN
+        </span>
+        {% if session.get('plan','free') != 'pro' %}
+        <a href="{{ url_for('upgrade') }}" class="flex items-center gap-1.5 bg-[#111111] hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full transition shadow-sm">
+          <span>Upgrade to Pro</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+        {% endif %}
       </div>
     </header>
 
-    <div class="command-overlay" id="commandOverlay" onclick="toggleCommandBar(false)"></div>
-    <div class="command-palette" id="commandPalette">
-      <input type="search" id="globalSearch" placeholder="Search brand, campaign, budget, or note..." oninput="runGlobalSearch(this.value)">
-      <div id="globalSearchResults" class="gs-results"></div>
-    </div>
-
-    <section class="os-content">
-{% else %}
-{% block public_nav %}
-<nav class="pub-nav pub-nav-rebuild">
-  <a href="{{ url_for('index') }}" class="nav-logo"><img src="{{ url_for('static', filename='logo.jpeg') }}" height="22" style="border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px;">DealInbox</a>
-  <div class="pub-nav-center">
-    <a href="{{ url_for('index') }}#features">Features</a>
-    <a href="{{ url_for('index') }}#pricing">Pricing</a>
-  </div>
-  <div class="pub-nav-right">
-    <a href="{{ url_for('login') }}" class="pub-nav-login">Log in</a>
-    <a href="{{ url_for('signup') }}" class="pub-nav-cta">Launch workspace</a>
-  </div>
-</nav>
-{% endblock %}
-{% endif %}
-
-<div class="flash-container">
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for cat, msg in messages %}
-      <div class="flash flash-{{ cat }}">{{ msg }}<button class="flash-close" onclick="this.parentElement.remove()">×</button></div>
-    {% endfor %}
-  {% endwith %}
-</div>
-
-{% block content %}{% endblock %}
-
-{% if session.uid %}
-    {% if session.uid %}
-    <div class="ai-copilot-fab" onclick="toggleCopilot()">
-      <i></i> ✨ AI Deal Copilot
-    </div>
-    <div class="copilot-modal" id="copilotModal">
-      <div class="copilot-head">
-        <h4>✨ Deal Copilot</h4>
-        <button class="modal-close" onclick="toggleCopilot(false)">×</button>
-      </div>
-      <div class="copilot-tip">
-        <strong>💡 Pitch Pro Tip</strong>
-        Always clarify deliverable timelines &amp; usage rights before confirming rates.
-      </div>
-      <div class="copilot-tip">
-        <strong>📈 Rate Calculator Rule</strong>
-        Baseline: ~₹1,000 per 10,000 follower impressions for dedicated Reels.
-      </div>
-      <a href="{{ url_for('positioning') }}" class="btn btn-primary btn-sm btn-full">Open Positioning Engine →</a>
-    </div>
-    {% endif %}
-    </section>
+    {% block content %}{% endblock %}
   </main>
-</div>
 {% else %}
-<footer class="g-footer">
-  <div class="g-footer-inner">
-    <span class="g-footer-logo"><img src="{{ url_for('static', filename='logo.jpeg') }}" height="18" style="border-radius:4px;object-fit:cover;vertical-align:middle;margin-right:5px;">DealInbox</span>
-    <span>From collab request to signed campaign — run your creator business like a pro.</span>
-    <span>© 2026</span>
+  <div class="w-full">
+    {% block public_content %}
+      {% block content_logged_out %}{% endblock %}
+    {% endblock %}
   </div>
-</footer>
 {% endif %}
 
-<script src="{{ url_for('static', filename='js/animations.js') }}"></script>
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-{% block extra_js %}{% endblock %}
-<script>
-function toggleCommandBar(force){
-  const p=document.getElementById('commandPalette');
-  const o=document.getElementById('commandOverlay');
-  if(!p||!o)return;
-  const open = typeof force === 'boolean' ? force : !p.classList.contains('open');
-  p.classList.toggle('open', open); o.classList.toggle('open', open);
-  if(open){setTimeout(()=>document.getElementById('globalSearch')?.focus(),50);}
-}
-async function runGlobalSearch(q){
-  const box=document.getElementById('globalSearchResults');
-  if(!box)return;
-  if(!q || q.length<2){box.innerHTML='<p class="empty-small">Type at least 2 characters…</p>';return;}
-  const res=await fetch('/api/search?q='+encodeURIComponent(q));
-  const data=await res.json();
-  if(!data.results?.length){box.innerHTML='<p class="empty-small">No matching opportunities.</p>';return;}
-  box.innerHTML=data.results.map(r=>`<a href="/enquiries/${r.id}" class="gs-item"><strong>${r.brand}</strong><span>${r.status} · ${r.budget || 'Budget TBD'} · ${r.date}</span></a>`).join('');
-}
-function toggleCopilot(force){
-  const m=document.getElementById('copilotModal');
-  if(!m)return;
-  const open = typeof force === 'boolean' ? force : !m.classList.contains('open');
-  m.classList.toggle('open', open);
-}
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();toggleCommandBar(true);} if(e.key==='Escape'){toggleCommandBar(false);toggleCopilot(false);}});
-</script>
-
+  <script>
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
 </body>
 </html>

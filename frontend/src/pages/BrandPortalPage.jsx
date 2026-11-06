@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { CheckCircle2, Mail, ExternalLink } from 'lucide-react';
+import { useParams, Link } from 'react-router-dom';
+import { CheckCircle2, Clock, Mail, ExternalLink } from 'lucide-react';
 
 export const BrandPortalPage = () => {
   const { token } = useParams();
@@ -10,133 +10,130 @@ export const BrandPortalPage = () => {
   useEffect(() => {
     fetch(`/api/track-data/${token}`)
       .then((r) => r.json())
-      .then((d) => { if (d.found) setData(d); setLoading(false); })
+      .then((d) => {
+        if (d.found) setData(d);
+        setLoading(false);
+      })
       .catch(() => setLoading(false));
   }, [token]);
 
-  if (loading) return <div style={{ padding: 60, textAlign: 'center', color: 'var(--t3)' }}><div className="spinner" style={{ marginBottom: 12 }} />Loading deal status...</div>;
-  if (!data) return <div style={{ padding: 60, textAlign: 'center', color: 'var(--red)' }}>Invalid or expired tracking link.</div>;
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center p-20 text-neutral-400 space-y-3">
+        <div className="spinner" />
+        <p className="text-xs font-semibold">Loading deal status...</p>
+      </div>
+    );
+  }
 
-  const steps = data.brand_steps || [
-    { key: 'submitted', title: 'Brief Submitted', sub: 'Received by creator', statuses: ['new', 'reviewing', 'negotiating', 'accepted', 'closed'] },
-    { key: 'reviewing', title: 'Under Review', sub: 'Creator reviewing deliverables & fit', statuses: ['reviewing', 'negotiating', 'accepted', 'closed'] },
-    { key: 'negotiating', title: 'In Negotiation', sub: 'Discussing scope & rates', statuses: ['negotiating', 'accepted', 'closed'] },
-    { key: 'accepted', title: 'Deal Confirmed', sub: 'Terms agreed, moving to production', statuses: ['accepted', 'closed'] },
-    { key: 'closed', title: 'Collab Completed', sub: 'Content published & fulfilled', statuses: ['closed'] },
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-[#F8F8FA] flex items-center justify-center p-6 text-center">
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-8 max-w-md shadow-sm space-y-3">
+          <p className="text-sm font-bold text-rose-500">Invalid or expired tracking link</p>
+          <p className="text-xs text-neutral-400">Please request an updated link from the creator.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const steps = [
+    { key: 'submitted', title: 'Brief Submitted', sub: 'Received by creator' },
+    { key: 'reviewing', title: 'Under Review', sub: 'Reviewing scope & content fit' },
+    { key: 'negotiating', title: 'In Negotiation', sub: 'Aligning on packages & dates' },
+    { key: 'accepted', title: 'Deal Confirmed', sub: 'Production approved' },
+    { key: 'closed', title: 'Fulfilled', sub: 'Deliverables live' }
   ];
 
-  const currentIdx = steps.findIndex((s) => s.statuses.includes(data.status));
-
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--canvas)', color: 'var(--t1)' }}>
-      {/* Top navbar */}
-      <header className="bp-nav">
-        <span className="bp-nav-logo">DealInbox <small style={{ color: 'var(--t3)', fontWeight: 400 }}>· Brand Tracker</small></span>
-        <span className="os-pill">{data.status_label || data.status?.toUpperCase()}</span>
-      </header>
+    <div className="min-h-screen bg-[#F8F8FA] py-10 px-4 sm:px-6 lg:px-8">
+      {/* Header Bar */}
+      <div className="max-w-2xl mx-auto flex items-center justify-between pb-6">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+            ⚡
+          </div>
+          <span className="font-extrabold text-sm text-neutral-900">Dealinbox</span>
+          <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider">· Brand Tracker</span>
+        </Link>
+        <span className="px-3 py-1 bg-[#7FE3B5]/40 text-[#0d4a30] rounded-full text-xs font-extrabold uppercase tracking-wider">
+          {data.status_label || data.status || 'Active'}
+        </span>
+      </div>
 
-      <main style={{ maxWidth: 720, margin: '40px auto', padding: '0 20px' }}>
-        {/* Header card */}
-        <div className="card" style={{ marginBottom: 24, padding: 28 }}>
-          <div className="bp-header">
-            <div className="bp-header-av">{data.creator_name?.[0]?.toUpperCase() || 'C'}</div>
+      <div className="max-w-2xl mx-auto space-y-6">
+        {/* Deal Header Card */}
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#111111] text-white flex items-center justify-center font-extrabold text-lg">
+              {data.creator_name?.[0]?.toUpperCase() || 'C'}
+            </div>
             <div>
-              <h1 className="bp-collab-title" style={{ fontFamily: 'var(--font-display)', fontSize: 48, fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 1, marginBottom: 8 }}>{data.brand_name} <span className="bp-x" style={{ color: '#fff' }}>×</span> {data.creator_name}</h1>
-              <p className="bp-submitted" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', color: 'var(--t2)' }}>Brief submitted {data.created_at_fmt}</p>
+              <h1 className="text-2xl font-extrabold tracking-tight text-neutral-900">
+                {data.brand_name} × {data.creator_name}
+              </h1>
+              <p className="text-xs text-neutral-400 font-medium mt-0.5">
+                Campaign brief submitted on {data.created_at_fmt}
+              </p>
             </div>
           </div>
 
-          {/* Details grid */}
-          <div className="bp-details-grid">
-            <div className="bp-detail"><div className="bp-detail-label">Platform</div><div className="bp-detail-val">{data.platform || 'TBD'}</div></div>
-            <div className="bp-detail"><div className="bp-detail-label">Budget</div><div className="bp-detail-val bp-val-green">{data.budget || 'Open'}</div></div>
-            <div className="bp-detail"><div className="bp-detail-label">Timeline</div><div className="bp-detail-val">{data.timeline || 'Flexible'}</div></div>
-            <div className="bp-detail"><div className="bp-detail-label">Contact</div><div className="bp-detail-val" style={{ fontSize: 12 }}>{data.email}</div></div>
-          </div>
-
-          {/* Creator message if present */}
-          {data.latest_note && (
-            <div className="bp-message">
-              <div className="bp-message-from">Message from {data.creator_name}:</div>
-              <p className="bp-message-body">{data.latest_note}</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div className="p-3 bg-[#F8F8FA] rounded-2xl">
+              <span className="text-[10px] uppercase font-bold text-neutral-400 block">Platform</span>
+              <p className="text-xs font-bold text-neutral-800 mt-0.5">{data.platform || 'Instagram'}</p>
             </div>
-          )}
-
-          {/* Contextual CTA */}
-          <div className="bp-cta-box">
-            <div className="bp-cta-text">
-              {data.status === 'new' && 'Your brief has been delivered. Creator typically responds within 24-48 hours.'}
-              {data.status === 'reviewing' && 'The creator is actively reviewing your brief and campaign requirements.'}
-              {data.status === 'negotiating' && 'Negotiation in progress. Check your email for counter-offers or scope updates.'}
-              {data.status === 'accepted' && '🎉 Collaboration confirmed! Content production is underway.'}
-              {data.status === 'closed' && '✅ Campaign completed! Thank you for working with this creator.'}
+            <div className="p-3 bg-[#F8F8FA] rounded-2xl">
+              <span className="text-[10px] uppercase font-bold text-neutral-400 block">Budget</span>
+              <p className="text-xs font-bold text-[#0d4a30] mt-0.5">{data.budget || 'TBD'}</p>
             </div>
-            {data.collab_email && (
-              <a href={`mailto:${data.collab_email}?subject=Re: ${data.brand_name} Collaboration (${token})`} className="bp-email-btn">
-                <Mail size={14} style={{ display: 'inline', marginRight: 6 }} /> Email Creator
-              </a>
-            )}
+            <div className="p-3 bg-[#F8F8FA] rounded-2xl">
+              <span className="text-[10px] uppercase font-bold text-neutral-400 block">Timeline</span>
+              <p className="text-xs font-bold text-neutral-800 mt-0.5">{data.timeline || 'Flexible'}</p>
+            </div>
+            <div className="p-3 bg-[#F8F8FA] rounded-2xl">
+              <span className="text-[10px] uppercase font-bold text-neutral-400 block">Brand Email</span>
+              <p className="text-xs font-bold text-neutral-800 mt-0.5 truncate">{data.email}</p>
+            </div>
           </div>
         </div>
 
-        {/* Progress step tracker */}
-        <div className="card" style={{ marginBottom: 24, padding: 28 }}>
-          <div className="bp-section-label">Collaboration Progress</div>
-          <div className="bp-steps">
-            {steps.map((step, i) => {
-              const isDone = step.statuses.includes(data.status);
-              const isActive = i === currentIdx;
-              return (
-                <div className={`bp-step ${isDone ? 'bp-step-done' : ''} ${isActive ? 'bp-step-active' : ''}`} key={step.key}>
-                  <div className="bp-step-track">
-                    <div className="bp-step-dot">{isDone ? '✓' : i + 1}</div>
-                    {i < steps.length - 1 && <div className="bp-step-line" style={{ background: isDone ? 'var(--green)' : 'var(--border)' }} />}
-                  </div>
-                  <div className="bp-step-content">
-                    <div className="bp-step-title">{step.title}</div>
-                    <div className="bp-step-sub">{step.sub}</div>
-                  </div>
+        {/* Milestone Steps Card */}
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+          <h2 className="font-extrabold text-base tracking-tight text-neutral-900">
+            Campaign Progression
+          </h2>
+
+          <div className="border-l-2 border-neutral-200 pl-4 space-y-5 text-xs">
+            {steps.map((step, idx) => (
+              <div key={idx} className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span className="font-bold text-neutral-900">{step.title}</span>
                 </div>
-              );
-            })}
+                <p className="text-[11px] text-neutral-400 pl-6">{step.sub}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        {/* About creator */}
-        {data.creator && (
-          <div className="bp-creator-card">
-            <div className="bp-creator-av">{data.creator_name?.[0]?.toUpperCase() || 'C'}</div>
-            <div>
-              <h3 className="bp-creator-name" style={{ fontFamily: 'var(--font-display)', fontSize: 32, fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: 4 }}>{data.creator_name}</h3>
-              <p className="bp-creator-meta" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', color: 'var(--t3)' }}>@{data.creator.username} · {data.creator.niche} Creator</p>
-              {data.creator.bio && <p className="bp-creator-bio">{data.creator.bio}</p>}
-            </div>
+        {/* Campaign Brief Summary */}
+        {data.brief && (
+          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">
+              Submitted Campaign Brief
+            </span>
+            <p className="text-xs text-neutral-700 leading-relaxed font-medium">
+              {data.brief}
+            </p>
           </div>
         )}
 
-        {/* FAQ Accordion */}
-        <div className="card" style={{ marginBottom: 24 }}>
-          <div className="bp-section-label">Frequently Asked Questions</div>
-          <div className="bp-faq">
-            <details className="bp-faq-item">
-              <summary>How do I update campaign details or budget?</summary>
-              <p>Reply directly to your email thread with the creator or click the "Email Creator" button above to send an update.</p>
-            </details>
-            <details className="bp-faq-item">
-              <summary>What happens after a deal is accepted?</summary>
-              <p>The creator will share draft content or post links according to the agreed timeline. Tracking updates will continue to appear on this page.</p>
-            </details>
-            <details className="bp-faq-item">
-              <summary>Is this tracking link private?</summary>
-              <p>Yes. This URL is uniquely generated for your brand brief and is only accessible by you and the creator.</p>
-            </details>
-          </div>
+        {/* Footer */}
+        <div className="text-center text-[11px] text-neutral-400 font-medium">
+          Powered by <Link to="/" className="text-neutral-700 font-bold hover:underline">Dealinbox AI Deal CRM</Link>
         </div>
-
-        <div className="bp-powered">
-          Powered by <a href="/">DealInbox</a> — The deal workspace for creators.
-        </div>
-      </main>
+      </div>
     </div>
   );
 };

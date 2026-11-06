@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, ArrowLeft, Send } from 'lucide-react';
 
 export const ForgotPasswordPage = () => {
   const [email, setEmail] = useState('');
@@ -25,47 +25,72 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="auth-split">
-      <section className="auth-left">
-        <Link to="/" style={{ fontSize: '18px', fontFamily: 'var(--font-display)', fontWeight: 800, textTransform: 'uppercase', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '32px' }}>
-          <img src="/static/logo.jpeg" alt="logo" style={{ width: '28px', height: '28px', borderRadius: '0' }} />
-          DealInbox
+    <div className="min-h-screen bg-[#F8F8FA] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <Link to="/" className="inline-flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-sm">
+            ⚡
+          </div>
+          <span className="font-extrabold text-2xl tracking-tight text-neutral-900">Dealinbox</span>
         </Link>
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', marginBottom: '12px', lineHeight: 0.95 }}>Reset your password.</h1>
-        <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: '13px', textTransform: 'uppercase', maxWidth: '420px' }}>Don't worry — we'll send you a secure link to get back into your creator workspace.</p>
-      </section>
+        <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900">
+          Reset Password
+        </h2>
+        <p className="text-xs text-neutral-500 font-medium">
+          Enter your registered email to receive a recovery link.
+        </p>
+      </div>
 
-      <section className="auth-right">
-        <div className="auth-card">
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-8 shadow-sm space-y-6">
           {sent ? (
-            <div style={{ textAlign: 'center' }}>
-              <CheckCircle2 size={48} color="var(--green)" style={{ margin: '0 auto 16px' }} />
-              <h2 style={{ fontSize: '20px', color: '#fff', marginBottom: '8px' }}>Check your email</h2>
-              <p style={{ fontSize: '13px', color: 'var(--t3)', marginBottom: '24px' }}>If an account exists for {email}, we've sent password reset instructions.</p>
-              <Link to="/login" className="btn btn-secondary btn-full">← Back to login</Link>
+            <div className="text-center space-y-4">
+              <div className="w-12 h-12 rounded-full bg-[#7FE3B5] text-[#0d4a30] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <h3 className="text-base font-bold text-neutral-900">Check Your Email</h3>
+              <p className="text-xs text-neutral-500 leading-relaxed">
+                If an account exists for <strong>{email}</strong>, we have sent instructions to reset your password.
+              </p>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#111111] hover:bg-black text-white text-xs font-bold rounded-full transition shadow-sm"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
+              </Link>
             </div>
           ) : (
-            <>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: '4px' }}>Forgot password?</h2>
-              <p style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', textTransform: 'uppercase', color: 'var(--t3)', marginBottom: '24px' }}>Enter your email address to receive a reset link.</p>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-neutral-700 block mb-1">Email Address</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="creator@brand.com"
+                  className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-full px-4 py-2.5 text-xs text-neutral-900 focus:outline-none"
+                />
+              </div>
 
-              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div>
-                  <label style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--t2)', display: 'block', marginBottom: '6px' }}>Email address</label>
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus placeholder="you@email.com" />
-                </div>
-                <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
-                  {submitting ? 'Sending link...' : 'Send reset link →'}
-                </button>
-              </form>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-[#111111] hover:bg-black text-white text-xs font-bold py-3 rounded-full flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 mt-2"
+              >
+                <span>{submitting ? 'Sending Link...' : 'Send Recovery Link'}</span>
+                <Send className="w-3.5 h-3.5" />
+              </button>
 
-              <p style={{ textAlign: 'center', fontSize: '13px', color: 'var(--t3)', marginTop: '20px' }}>
-                Remembered password? <Link to="/login" style={{ color: 'var(--accent-hover)' }}>Log in →</Link>
-              </p>
-            </>
+              <div className="text-center pt-2">
+                <Link to="/login" className="text-xs font-semibold text-neutral-500 hover:text-neutral-900">
+                  ← Back to Login
+                </Link>
+              </div>
+            </form>
           )}
         </div>
-      </section>
+      </div>
     </div>
   );
 };

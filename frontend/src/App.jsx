@@ -26,7 +26,16 @@ import { UpgradePage } from './pages/UpgradePage';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div style={{ padding: '60px', textAlign: 'center', color: 'var(--t3)' }}>Loading DealInbox...</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F8F8FA] text-neutral-400">
+        <div className="text-center space-y-2">
+          <div className="spinner" />
+          <p className="text-xs font-semibold">Loading DealInbox...</p>
+        </div>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return children;
 };
@@ -49,11 +58,11 @@ const LayoutShell = ({ children }) => {
   }
 
   return (
-    <div className="os-shell">
+    <div className="flex min-h-screen bg-[#F8F8FA] text-neutral-900 antialiased font-sans selection:bg-[#7FE3B5]">
       <Sidebar />
-      <main className="os-main">
+      <main className="ml-64 flex-1 p-8 lg:p-10 space-y-8 max-w-7xl min-h-screen">
         <Navbar />
-        <section className="os-content">{children}</section>
+        <div>{children}</div>
         <CopilotModal />
       </main>
     </div>

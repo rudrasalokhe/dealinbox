@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Lock } from 'lucide-react';
 
 export const ResetPasswordPage = () => {
   const { token } = useParams();
@@ -27,40 +28,73 @@ export const ResetPasswordPage = () => {
       navigate('/login');
     } catch (err) {
       setSubmitting(false);
-      setError('Reset failed.');
+      setError('Reset failed. Link may be expired.');
     }
   };
 
   return (
-    <div className="auth-split">
-      <section className="auth-left">
-        <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--acid)', lineHeight: 0.95 }}>Set a new password.</h1>
-        <p style={{ fontFamily: 'var(--font-mono)', color: 'var(--t2)', fontSize: '13px', textTransform: 'uppercase', marginTop: '12px', maxWidth: '420px' }}>Choose a strong password for your DealInbox workspace.</p>
-      </section>
+    <div className="min-h-screen bg-[#F8F8FA] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <Link to="/" className="inline-flex items-center gap-3">
+          <div className="w-9 h-9 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-base shadow-sm">
+            ⚡
+          </div>
+          <span className="font-extrabold text-2xl tracking-tight text-neutral-900">Dealinbox</span>
+        </Link>
+        <h2 className="text-2xl font-extrabold tracking-tight text-neutral-900">
+          Create New Password
+        </h2>
+        <p className="text-xs text-neutral-500 font-medium">
+          Choose a secure password for your DealInbox workspace.
+        </p>
+      </div>
 
-      <section className="auth-right">
-        <div className="auth-card">
-          <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 800, textTransform: 'uppercase', color: '#fff', marginBottom: '16px' }}>New Password</h2>
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-white border border-neutral-200/80 rounded-3xl p-8 shadow-sm space-y-6">
+          {error && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs font-semibold text-rose-700">
+              {error}
+            </div>
+          )}
 
-          {error && <div style={{ padding: '10px', borderRadius: 'var(--r-sm)', background: 'rgba(239,68,68,.15)', color: '#f87171', fontSize: '13px', marginBottom: '16px' }}>{error}</div>}
-
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--t2)', display: 'block', marginBottom: '6px' }}>New Password</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} placeholder="Min. 6 characters" />
+              <label className="text-xs font-bold text-neutral-700 block mb-1">New Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-full px-4 py-2.5 text-xs text-neutral-900 focus:outline-none"
+              />
             </div>
 
             <div>
-              <label style={{ fontSize: '12.5px', fontWeight: 600, color: 'var(--t2)', display: 'block', marginBottom: '6px' }}>Confirm Password</label>
-              <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} placeholder="Confirm password" />
+              <label className="text-xs font-bold text-neutral-700 block mb-1">Confirm New Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-full px-4 py-2.5 text-xs text-neutral-900 focus:outline-none"
+              />
             </div>
 
-            <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
-              {submitting ? 'Updating...' : 'Update Password →'}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-[#111111] hover:bg-black text-white text-xs font-bold py-3 rounded-full flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50 mt-2"
+            >
+              <span>{submitting ? 'Updating...' : 'Update Password & Sign In'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </form>
         </div>
-      </section>
+      </div>
     </div>
   );
 };
