@@ -1,54 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* =========================================================================
    DEALINBOX — MODERN AI DEAL CRM DESIGN SYSTEM
    Plus Jakarta Sans, Soft Pastels (#7FE3B5, #D4C3FF, #FEF987), Stark Black (#111111),
    Clean Canvas (#F8F8FA), Generous 24px (rounded-3xl) & 999px (rounded-full) curves.
    ========================================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  
-  --canvas: #F8F8FA;
-  --card-bg: #FFFFFF;
+  --font-sans:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --canvas: #f8f8fa;
+  --card-bg: #ffffff;
   --card-border: rgba(229, 231, 235, 0.8);
-  
+
   --text-main: #111111;
   --text-body: #374151;
-  --text-muted: #6B7280;
-  --text-light: #9CA3AF;
-  
-  --mint: #7FE3B5;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
+
+  --mint: #7fe3b5;
   --mint-dark: #0d4a30;
   --mint-soft: rgba(127, 227, 181, 0.4);
-  
-  --lavender: #D4C3FF;
+
+  --lavender: #d4c3ff;
   --lavender-dark: #3d1c82;
   --lavender-soft: rgba(212, 195, 255, 0.5);
-  
-  --paleyellow: #FEF987;
+
+  --paleyellow: #fef987;
   --paleyellow-dark: #713f12;
-  
+
   --black: #111111;
-  --copilot: #6D54FF;
-  --copilot-hover: #583EE8;
-  --copilot-dark: #161C24;
-  --copilot-bubble: #1F2633;
-  
-  --rose: #F43F5E;
-  
+  --copilot: #6d54ff;
+  --copilot-hover: #583ee8;
+  --copilot-dark: #161c24;
+  --copilot-bubble: #1f2633;
+
+  --rose: #f43f5e;
+
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
   --r-xl: 20px;
   --r-2xl: 24px;
   --r-full: 9999px;
-  
+
   --sidebar-w: 256px;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -81,11 +86,13 @@ button {
   color: inherit;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
   font-family: var(--font-sans);
   color: var(--text-main);
-  background: #FFFFFF;
-  border: 1px solid #D1D5DB;
+  background: #ffffff;
+  border: 1px solid #d1d5db;
   border-radius: var(--r-lg);
   padding: 10px 16px;
   outline: none;
@@ -93,7 +100,9 @@ input, select, textarea {
   font-size: 13px;
 }
 
-input:focus, select:focus, textarea:focus {
+input:focus,
+select:focus,
+textarea:focus {
   border-color: #111111;
   box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.08);
 }
@@ -153,7 +162,7 @@ input:focus, select:focus, textarea:focus {
 
 .btn-primary {
   background-color: var(--black);
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .btn-primary:hover {
@@ -161,13 +170,13 @@ input:focus, select:focus, textarea:focus {
 }
 
 .btn-secondary {
-  background-color: #FFFFFF;
-  border: 1px solid #D1D5DB;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
   color: var(--text-body);
 }
 
 .btn-secondary:hover {
-  background-color: #F9FAFB;
+  background-color: #f9fafb;
 }
 
 .btn-mint {
@@ -190,7 +199,7 @@ input:focus, select:focus, textarea:focus {
 
 .btn-copilot {
   background-color: var(--copilot);
-  color: #FFFFFF;
+  color: #ffffff;
   box-shadow: 0 8px 20px rgba(109, 84, 255, 0.3);
 }
 
@@ -210,7 +219,7 @@ input:focus, select:focus, textarea:focus {
 
 /* Card components */
 .card {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   border: 1px solid var(--card-border);
   border-radius: var(--r-2xl);
   padding: 1.5rem;
@@ -246,28 +255,28 @@ input:focus, select:focus, textarea:focus {
 
 .badge-mint {
   background-color: var(--mint);
-  color: #064E3B;
+  color: #064e3b;
 }
 
 .badge-lavender {
   background-color: var(--lavender);
-  color: #3D1C82;
+  color: #3d1c82;
 }
 
 .badge-yellow {
   background-color: var(--paleyellow);
-  color: #713F12;
+  color: #713f12;
 }
 
 .badge-neutral {
-  background-color: #F3F4F6;
-  border: 1px solid #E5E7EB;
+  background-color: #f3f4f6;
+  border: 1px solid #e5e7eb;
   color: #374151;
 }
 
 .badge-danger {
-  background-color: #FFE4E6;
-  color: #E11D48;
+  background-color: #ffe4e6;
+  color: #e11d48;
 }
 
 /* Grid utilities */
@@ -303,7 +312,8 @@ input:focus, select:focus, textarea:focus {
     margin-left: 0;
     padding: 1.25rem;
   }
-  .grid-2, .grid-4 {
+  .grid-2,
+  .grid-4 {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
 }

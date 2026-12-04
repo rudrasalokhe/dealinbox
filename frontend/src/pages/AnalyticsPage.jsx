@@ -1,188 +1,202 @@
-import React, { useState, useEffect } from 'react';
-import { TrendingUp, Download, Lightbulb, DollarSign, Target, Award, ArrowUpRight } from 'lucide-react';
-
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Wallet,
+  Target,
+  TrendingUp,
+  Inbox,
+  Download,
+  ChartNoAxesCombined,
+  Lightbulb,
+} from "lucide-react";
+const currency = (n) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(n || 0);
 export const AnalyticsPage = () => {
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-
+  const [error, setError] = useState(false);
   useEffect(() => {
-    fetch('/api/dashboard-data', { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d) => {
-        setData(d);
-        setLoading(false);
+    const controller = new AbortController();
+    fetch("/api/dashboard-data", {
+      credentials: "include",
+      signal: controller.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
       })
-      .catch(() => setLoading(false));
+      .then(setData)
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true);
+      });
+    return () => controller.abort();
   }, []);
-
-  if (loading) {
+  if (error)
     return (
-      <div className="flex flex-col items-center justify-center p-16 text-neutral-400 space-y-3">
-        <div className="spinner" />
-        <p className="text-xs font-semibold">Loading earnings analytics...</p>
+      <div className="empty-state">
+        <ChartNoAxesCombined />
+        <h2>Your insights could not be loaded.</h2>
+        <p>Refresh the page to try again.</p>
       </div>
     );
-  }
-
-  if (!data) {
-    return <div className="p-8 text-center text-rose-500 font-bold">Failed to load analytics.</div>;
-  }
-
+  if (!data)
+    return (
+      <div className="workspace-loading" role="status">
+        <div className="spinner" />
+        <p>Bringing your business into focus...</p>
+      </div>
+    );
   const stats = data.stats || {};
-  const months = data.monthly_revenue || [
-    { label: 'Mar', value: 18000 },
-    { label: 'Apr', value: 34000 },
-    { label: 'May', value: 25000 },
-    { label: 'Jun', value: 52000 },
-    { label: 'Jul', value: 41000 },
-    { label: 'Aug', value: stats.total_val || 65000 },
+  const maxCount = Math.max(...(data.pipeline || []).map((s) => s.count), 1);
+  const totalPlatforms = (data.top_platforms || []).reduce(
+    (n, p) => n + p.count,
+    0,
+  );
+  const metrics = [
+    [
+      "Total deal value",
+      currency(stats.total_val),
+      "Across your collaborations",
+      Wallet,
+      "blue",
+    ],
+    [
+      "Conversion rate",
+      `${stats.conversion || 0}%`,
+      `${stats.accepted || 0} accepted collaborations`,
+      Target,
+      "green",
+    ],
+    [
+      "Average deal value",
+      currency(stats.avg_value),
+      "Per accepted collaboration",
+      TrendingUp,
+      "purple",
+    ],
+    [
+      "Total opportunities",
+      stats.total || 0,
+      "Every brief, in one place",
+      Inbox,
+      "amber",
+    ],
   ];
-  const maxVal = Math.max(...months.map((m) => m.value), 1);
-
-  const channels = data.channel_mix || [
-    { label: 'Instagram Reels', count: 12, pct: 55, color: '#7FE3B5' },
-    { label: 'YouTube Dedicated', count: 6, pct: 28, color: '#D4C3FF' },
-    { label: 'Stories & Links', count: 4, pct: 17, color: '#FEF987' },
-  ];
-
-  const goalTarget = data.goal_target || 100000;
-  const goalCurrent = stats.total_val || 65000;
-  const goalPct = Math.min(Math.round((goalCurrent / goalTarget) * 100), 100);
-
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="analytics-page">
+      <div className="page-heading">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#7FE3B5]/40 text-[#0d4a30] flex items-center justify-center font-bold">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-            <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight text-neutral-900">
-              Earnings Studio
-            </h1>
-          </div>
-          <p className="text-xs text-neutral-500 font-medium mt-1">
-            Real-time creator revenue intelligence, win rate analytics, and CPM efficiency.
-          </p>
+          <p className="eyebrow">A CLEARER PICTURE OF YOUR PROGRESS</p>
+          <h1>
+            Earnings & insights<span className="heading-dot">.</span>
+          </h1>
+          <p>Get to know the business behind your creativity.</p>
         </div>
-        <a
-          href="/enquiries/export"
-          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white border border-neutral-300 rounded-full text-xs font-semibold text-neutral-700 hover:bg-neutral-50 shadow-sm transition shrink-0"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span>Export Financials</span>
+        <a href="/enquiries/export" className="button button-secondary">
+          <Download size={16} /> Export your deals
         </a>
       </div>
-
-      {/* 4 Pastel Metrics Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#7FE3B5] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-36 shadow-sm">
-          <span className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Total Revenue</span>
-          <div>
-            <h4 className="text-2xl font-extrabold tracking-tight">₹{(stats.total_val || 65000).toLocaleString()}</h4>
-            <p className="text-[11px] text-neutral-800 font-medium mt-0.5">+24% vs last period</p>
-          </div>
-        </div>
-
-        <div className="bg-[#111111] text-white p-5 rounded-3xl flex flex-col justify-between h-36 shadow-sm">
-          <span className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-400">Win Rate</span>
-          <div>
-            <h4 className="text-2xl font-extrabold tracking-tight">{stats.conversion || 45}%</h4>
-            <p className="text-[11px] text-neutral-400 font-medium mt-0.5">{stats.accepted || 5} deals closed</p>
-          </div>
-        </div>
-
-        <div className="bg-[#D4C3FF] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-36 shadow-sm">
-          <span className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Active Leads</span>
-          <div>
-            <h4 className="text-2xl font-extrabold tracking-tight">{stats.new_count || 4}</h4>
-            <p className="text-[11px] text-neutral-800 font-medium mt-0.5">Under negotiation</p>
-          </div>
-        </div>
-
-        <div className="bg-[#FEF987] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-36 shadow-sm">
-          <span className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Avg Deal Size</span>
-          <div>
-            <h4 className="text-2xl font-extrabold tracking-tight">₹32,500</h4>
-            <p className="text-[11px] text-neutral-800 font-medium mt-0.5">CPM: ₹2,800</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Monthly Revenue Chart */}
-        <div className="lg:col-span-2 bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-base font-extrabold tracking-tight text-neutral-900">Revenue Velocity</h3>
-              <p className="text-xs text-neutral-400">Monthly sponsorship payout trajectory</p>
-            </div>
-            <span className="text-xs font-bold px-3 py-1 bg-neutral-100 rounded-full text-neutral-700">
-              Last 6 Months
-            </span>
-          </div>
-
-          <div className="h-48 flex items-end gap-3 pt-6 px-2">
-            {months.map((m, idx) => {
-              const heightPct = Math.round((m.value / maxVal) * 100);
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
-                  <span className="text-[10px] font-bold text-neutral-400 group-hover:text-neutral-900 transition">
-                    ₹{(m.value / 1000).toFixed(0)}k
-                  </span>
-                  <div
-                    className="w-full bg-[#7FE3B5] group-hover:bg-[#52d299] transition rounded-t-xl"
-                    style={{ height: `${Math.max(heightPct, 12)}%` }}
-                  />
-                  <span className="text-[11px] font-bold text-neutral-600">{m.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Revenue Goal & Channel Mix */}
-        <div className="space-y-6">
-          {/* Goal Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-sm tracking-tight text-neutral-900">Monthly Target</h4>
-              <span className="text-xs font-extrabold text-[#0d4a30] bg-[#7FE3B5]/40 px-2.5 py-0.5 rounded-full">
-                {goalPct}% Achieved
+      <section className="metric-grid" aria-label="Collaboration metrics">
+        {metrics.map(([label, value, detail, Icon, color]) => (
+          <article className="metric-card" key={label}>
+            <div className="metric-top">
+              <span>{label}</span>
+              <span className={`metric-icon ${color}`}>
+                <Icon size={19} />
               </span>
             </div>
+            <strong>{value}</strong>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </section>
+      <div className="insights-grid">
+        <section className="studio-panel">
+          <div className="panel-heading">
             <div>
-              <div className="flex justify-between text-xs font-semibold text-neutral-500 mb-1.5">
-                <span>Current: ₹{goalCurrent.toLocaleString()}</span>
-                <span>Goal: ₹{goalTarget.toLocaleString()}</span>
-              </div>
-              <div className="w-full bg-neutral-100 rounded-full h-2.5 overflow-hidden">
-                <div className="h-full bg-[#111111] rounded-full transition-all duration-500" style={{ width: `${goalPct}%` }} />
-              </div>
+              <p className="eyebrow">FROM FIRST HELLO TO SIGNED DEAL</p>
+              <h2>Your pipeline, in perspective</h2>
             </div>
+            <span className="completion-badge">{stats.total || 0} total</span>
           </div>
-
-          {/* Deliverable Mix */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
-            <h4 className="font-bold text-sm tracking-tight text-neutral-900">Deliverable Format Mix</h4>
-            <div className="space-y-3">
-              {channels.map((ch, i) => (
-                <div key={i} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span className="text-neutral-700">{ch.label}</span>
-                    <span className="text-neutral-900 font-bold">{ch.pct}%</span>
-                  </div>
-                  <div className="w-full bg-neutral-100 rounded-full h-2 overflow-hidden">
-                    <div className="h-full rounded-full" style={{ width: `${ch.pct}%`, backgroundColor: ch.color }} />
-                  </div>
+          <div className="insight-bars">
+            {(data.pipeline || []).map((stage, i) => (
+              <div className="insight-bar-row" key={stage.key}>
+                <div>
+                  <span>{stage.label}</span>
+                  <strong>{stage.count}</strong>
                 </div>
-              ))}
-            </div>
+                <div className="insight-track">
+                  <span
+                    className={`insight-fill fill-${i}`}
+                    style={{ width: `${(stage.count / maxCount) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+          <p className="chart-caption">
+            Number of enquiries at each stage of your collaboration workflow.
+          </p>
+        </section>
+        <section className="studio-panel">
+          <div className="panel-heading">
+            <div>
+              <p className="eyebrow">WHERE OPPORTUNITIES FIND YOU</p>
+              <h2>Your platform mix</h2>
+            </div>
+            <ChartNoAxesCombined size={20} />
+          </div>
+          <div className="platform-mix">
+            {totalPlatforms ? (
+              data.top_platforms.map((platform, i) => (
+                <div className="platform-row" key={platform.name}>
+                  <span className={`platform-initial avatar-${i}`}>
+                    {platform.name[0]}
+                  </span>
+                  <div>
+                    <strong>{platform.name}</strong>
+                    <small>
+                      {platform.count}{" "}
+                      {platform.count === 1 ? "enquiry" : "enquiries"}
+                    </small>
+                  </div>
+                  <span>
+                    {Math.round((platform.count / totalPlatforms) * 100)}%
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="empty-state compact">
+                <Inbox />
+                <h3>Your audience opens doors.</h3>
+                <p>Platform insights appear as brand briefs arrive.</p>
+              </div>
+            )}
+          </div>
+          <p className="chart-caption">
+            Share of enquiries across your top platforms.
+          </p>
+        </section>
       </div>
+      <section className="insight-callout">
+        <span className="feature-icon blue">
+          <Lightbulb size={23} />
+        </span>
+        <div>
+          <span className="eyebrow">A LITTLE PERSPECTIVE</span>
+          <h2>Keep your momentum.</h2>
+          {(data.insights || []).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+        <Link to="/enquiries" className="button button-secondary">
+          Review your inbox
+        </Link>
+      </section>
     </div>
   );
 };

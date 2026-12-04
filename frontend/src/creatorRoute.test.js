@@ -6,7 +6,7 @@ import { creatorUsername } from './creatorRoute.js';
 
 // Use the real route declarations so a regression in App.jsx fails this check.
 const app = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8');
-const routes = [...app.matchAll(/<Route path="([^"]+)"/g)].map(([, path]) => ({ path }));
+const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map(([, path]) => ({ path }));
 
 test('creator links resolve and provide the username without @', () => {
   for (const handle of ['demo', 'rudra_123', 'Creator']) {

@@ -1,258 +1,492 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { 
-  ArrowRight, Sparkles, Film, Tv, Repeat, CheckCircle2, ShieldCheck, 
-  TrendingUp, Users, ExternalLink 
-} from 'lucide-react';
-
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Inbox,
+  Sparkles,
+  ShieldCheck,
+  ChartNoAxesCombined,
+  Layers2,
+  Check,
+  Play,
+  Menu,
+  X,
+  Mail,
+  CheckCircle2,
+  Link2,
+  FileCheck2,
+  CircleCheck,
+  ChevronDown,
+  Film,
+  Camera,
+  Video,
+} from "lucide-react";
+import { Brand } from "../components/Brand";
+import { useAuth } from "../context/AuthContext";
+const features = [
+  [
+    Inbox,
+    "An inbox with a purpose.",
+    "Every brand brief, budget, and deliverable in one place. Give opportunities the attention they deserve.",
+    "blue",
+  ],
+  [
+    Sparkles,
+    "Your unfair advantage.",
+    "Turn messy briefs into clear deliverables, informed rates, and confident replies with your AI deal copilot.",
+    "purple",
+  ],
+  [
+    ShieldCheck,
+    "Know what you’re signing.",
+    "Spot risky usage rights and payment terms before they become problems. Create with more peace of mind.",
+    "green",
+  ],
+  [
+    ChartNoAxesCombined,
+    "See the bigger picture.",
+    "Understand your pipeline, track deal value, and make your next business move with a little more clarity.",
+    "amber",
+  ],
+];
+const faqs = [
+  [
+    "Who is DealInbox for?",
+    "Independent creators, influencers, and UGC creators who want a calmer, more professional way to manage brand collaborations.",
+  ],
+  [
+    "How does my collaboration page work?",
+    "Create an account to get a personal /@username page. Add it to your bio, and brands can send a structured brief directly to your workspace.",
+  ],
+  [
+    "Can I try it before signing up?",
+    "Yes. Open the demo workspace to explore the deal inbox, creator profile, and tools using sample collaborations.",
+  ],
+  [
+    "Does the AI send replies for me?",
+    "You stay in control. Use AI to understand briefs and prepare responses, then review the details before sharing anything with a brand.",
+  ],
+];
 export const LandingPage = () => {
+  const [menu, setMenu] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { demoLogin } = useAuth();
+  const navigate = useNavigate();
+  const openDemo = async () => {
+    setDemoLoading(true);
+    setError("");
+    try {
+      const result = await demoLogin();
+      if (result.success) navigate("/dashboard");
+      else setError(result.error);
+    } catch {
+      setError("Could not open the demo. Please try again.");
+    } finally {
+      setDemoLoading(false);
+    }
+  };
   return (
-    <div className="min-h-screen bg-[#F8F8FA] text-neutral-900 font-sans selection:bg-[#7FE3B5]">
-      {/* Navigation */}
-      <header className="sticky top-0 z-40 bg-[#F8F8FA]/80 backdrop-blur-md border-b border-neutral-200/60 px-6 lg:px-12 py-4 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
-            ⚡
-          </div>
-          <div>
-            <span className="font-extrabold text-base tracking-tight block leading-tight text-neutral-900">Dealinbox</span>
-            <span className="text-[10px] text-neutral-400 font-semibold tracking-wider uppercase">AI Deal CRM</span>
-          </div>
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-neutral-600">
-          <a href="#features" className="hover:text-neutral-900 transition">Features</a>
-          <a href="#formats" className="hover:text-neutral-900 transition">Campaign Formats</a>
-          <a href="#copilot" className="hover:text-neutral-900 transition">AI Deal Copilot</a>
-          <a href="#pricing" className="hover:text-neutral-900 transition">Pricing</a>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <Link to="/login" className="px-4 py-2 text-xs font-semibold text-neutral-700 hover:text-neutral-900 transition">
-            Log in
-          </Link>
-          <Link
-            to="/signup"
-            className="flex items-center gap-1.5 bg-[#111111] hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-full transition shadow-sm"
+    <div className="marketing-page">
+      <header className="marketing-nav">
+        <div className="marketing-container nav-inner">
+          <Brand />
+          <nav
+            className={menu ? "marketing-links expanded" : "marketing-links"}
           >
-            <span>Launch Free</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            <a href="#features" onClick={() => setMenu(false)}>
+              Why DealInbox
+            </a>
+            <a href="#how-it-works" onClick={() => setMenu(false)}>
+              How it works
+            </a>
+            <a href="#pricing" onClick={() => setMenu(false)}>
+              Pricing
+            </a>
+          </nav>
+          <div className="marketing-nav-actions">
+            <Link to="/login" className="nav-login">
+              Log in
+            </Link>
+            <Link to="/signup" className="button button-primary">
+              Start your studio
+            </Link>
+            <button
+              className="mobile-menu icon-button"
+              aria-label="Toggle navigation"
+              aria-expanded={menu}
+              onClick={() => setMenu(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
+          </div>
         </div>
       </header>
-
-      {/* Hero Section */}
-      <section className="px-6 lg:px-12 pt-16 pb-20 max-w-6xl mx-auto text-center space-y-8">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border border-neutral-200/80 rounded-full text-xs font-bold text-neutral-700 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-          <span>Never Leave Money on the Table · Negotiate with AI</span>
-        </div>
-
-        <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight text-neutral-900 leading-[1.05]">
-          Your next brand deal,<br />
-          closed faster with AI.
-        </h1>
-
-        <p className="max-w-2xl mx-auto text-base sm:text-lg text-neutral-600 font-medium leading-relaxed">
-          The creator OS for sponsorships. Automated brief parsing, rate counter-offers, contract guardrails, and fair CPM benchmarks for modern creators.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          <Link
-            to="/signup"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-3.5 bg-[#111111] hover:bg-black text-white text-sm font-bold rounded-full shadow-lg transition active:scale-95"
-          >
-            <span>Create Your Free Workspace</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-          <Link
-            to="/login"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-white border border-neutral-300 text-neutral-800 text-sm font-semibold rounded-full hover:bg-neutral-50 shadow-sm transition"
-          >
-            <span>Live Workspace Demo</span>
-          </Link>
-        </div>
-
-        {/* Campaign Formats Showcase (Lyf / Dstudio pastel grid) */}
-        <div id="formats" className="pt-16 text-left space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xl font-extrabold tracking-tight text-neutral-900">Campaign Formats Built for Creators</h3>
-            <span className="text-xs font-semibold text-neutral-400">Structured deliverables · Zero DM chaos</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-[#7FE3B5] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
-              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
-                <Film className="w-4 h-4 text-neutral-900" />
-              </div>
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
-                  <h4 className="font-bold text-lg tracking-tight leading-tight">Reels & Shorts</h4>
-                  <p className="text-xs text-neutral-850 mt-1 opacity-75">Fast turnaround</p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
+      <main>
+        <section className="marketing-hero marketing-container">
+          <div className="hero-copy">
+            <div className="hero-kicker">
+              <span>
+                <Sparkles size={14} />
+              </span>{" "}
+              A LITTLE LESS CHAOS. A LOT MORE POSSIBILITY.
             </div>
-
-            <div className="bg-[#111111] text-white p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
-              <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">
-                <Tv className="w-4 h-4 text-white" />
-              </div>
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-400">Plans</p>
-                  <h4 className="font-bold text-lg tracking-tight leading-tight">Dedicated Video</h4>
-                  <p className="text-xs text-neutral-400 mt-1">High CPM value</p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#D4C3FF] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
-              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-neutral-900" />
-              </div>
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
-                  <h4 className="font-bold text-lg tracking-tight leading-tight">Stories & Links</h4>
-                  <p className="text-xs text-neutral-850 mt-1 opacity-75">24h quick burst</p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-[#FEF987] text-neutral-950 p-6 rounded-3xl flex flex-col justify-between h-48 shadow-sm">
-              <div className="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center">
-                <Repeat className="w-4 h-4 text-neutral-900" />
-              </div>
-              <div className="flex items-end justify-between">
-                <div>
-                  <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Plans</p>
-                  <h4 className="font-bold text-lg tracking-tight leading-tight">Brand Retainers</h4>
-                  <p className="text-xs text-neutral-850 mt-1 opacity-75">Predictable MRR</p>
-                </div>
-                <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Black Feature Banner: AI Copilot */}
-      <section id="copilot" className="px-6 lg:px-12 py-12 max-w-6xl mx-auto">
-        <div className="bg-[#111111] text-white rounded-3xl p-8 lg:p-12 shadow-xl flex flex-col lg:flex-row items-center justify-between gap-8 relative overflow-hidden">
-          <div className="space-y-4 max-w-xl text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-wider text-[#7FE3B5]">
-              <span className="w-2 h-2 rounded-full bg-[#7FE3B5] animate-pulse"></span>
-              <span>Care that fits your workflow · AI Deal Copilot</span>
-            </div>
-            <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
-              AI Negotiator that scans contract traps & counters lowballs.
-            </h2>
-            <p className="text-sm text-neutral-400 leading-relaxed">
-              Never get locked into perpetual ad rights or uncompensated exclusivity. Dealinbox drafts respectful, high-converting counter proposals that raise creator deal sizes by 35%.
+            <h1>
+              You make
+              <br />
+              great content.
+              <br />
+              <span>
+                We’ll make room
+                <br />
+                for great deals.
+              </span>
+            </h1>
+            <p>
+              Meet your creator business’s new home. Bring brand opportunities,
+              confident negotiations, and your next big collaboration into one
+              clear workspace.
             </p>
-            <div className="flex items-center gap-4 pt-2">
-              <Link
-                to="/signup"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#7FE3B5] text-neutral-950 font-bold text-xs rounded-full shadow transition hover:bg-[#6bd6a2]"
+            <div className="hero-actions">
+              <Link to="/signup" className="button button-primary button-large">
+                Create your free workspace
+              </Link>
+              <button
+                className="button button-secondary button-large"
+                onClick={openDemo}
+                disabled={demoLoading}
               >
-                <span>Try Deal Copilot Free</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <Play size={15} fill="currentColor" />
+                {demoLoading ? "Opening studio..." : "Take a look inside"}
+              </button>
+            </div>
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            <div className="hero-reassurance">
+              <span>
+                <Check size={15} /> Free to get started
+              </span>
+              <span>
+                <Check size={15} /> No credit card needed
+              </span>
+            </div>
+          </div>
+          <div
+            className="hero-visual"
+            aria-label="Illustration of the DealInbox workspace with example collaborations"
+          >
+            <div className="visual-grid" />
+            <div className="hero-workspace">
+              <div className="mini-topbar">
+                <span className="mini-logo">
+                  <Layers2 size={16} /> Your creator studio
+                </span>
+                <span className="mini-dots">•••</span>
+              </div>
+              <div className="mini-workspace-body">
+                <div className="mini-sidebar">
+                  <span className="mini-sidebar-active">
+                    <Layers2 size={17} />
+                  </span>
+                  <Inbox size={17} />
+                  <ChartNoAxesCombined size={17} />
+                  <Sparkles size={17} />
+                </div>
+                <div className="mini-main">
+                  <span className="eyebrow">MAKE SPACE FOR WHAT’S NEXT</span>
+                  <h3>Big ideas. Better deals.</h3>
+                  <div className="mini-metrics">
+                    <div>
+                      <small>Deal pipeline</small>
+                      <strong>₹1,24,000</strong>
+                      <span>All your opportunities, together.</span>
+                    </div>
+                    <div>
+                      <small>New enquiries</small>
+                      <strong>
+                        08<span className="mini-increase">Ready to review</span>
+                      </strong>
+                      <span>Your next great fit is here.</span>
+                    </div>
+                  </div>
+                  <div className="mini-section-heading">
+                    Your opportunities <small>Example workspace</small>
+                  </div>
+                  {[
+                    [
+                      "N",
+                      "Noise",
+                      "Product launch · Instagram",
+                      "₹35,000",
+                      "Reviewing",
+                    ],
+                    [
+                      "M",
+                      "Mamaearth",
+                      "Summer essentials · Reels",
+                      "₹24,000",
+                      "New brief",
+                    ],
+                    [
+                      "B",
+                      "boAt",
+                      "Sound of summer · YouTube",
+                      "₹65,000",
+                      "Accepted",
+                    ],
+                  ].map(([initial, brand, desc, rate, state], i) => (
+                    <div className="mini-deal" key={brand}>
+                      <span className={`brand-avatar avatar-${i}`}>
+                        {initial}
+                      </span>
+                      <div>
+                        <strong>{brand}</strong>
+                        <small>{desc}</small>
+                      </div>
+                      <span>{rate}</span>
+                      <em className={`mini-status mini-status-${i}`}>
+                        {state}
+                      </em>
+                    </div>
+                  ))}
+                  <div className="mini-insight">
+                    <Sparkles size={17} />
+                    <span>
+                      A clearer brief. A more confident counter-offer.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="hero-float float-brief">
+              <span className="float-icon">
+                <Mail size={21} />
+              </span>
+              <div>
+                <strong>A new possibility just landed.</strong>
+                <small>Brand brief received. All in one place.</small>
+              </div>
+            </div>
+            <div className="hero-float float-confirmed">
+              <span className="float-icon green">
+                <CheckCircle2 size={22} />
+              </span>
+              <div>
+                <strong>Good work. Great partnership.</strong>
+                <small>Less back-and-forth. More moving forward.</small>
+              </div>
+            </div>
+            <span className="visual-caption">
+              Your work deserves a workspace like this.
+            </span>
+          </div>
+        </section>
+        <section className="creator-strip">
+          <div className="marketing-container">
+            <p>FOR THE BUSINESS BEHIND YOUR CREATIVITY</p>
+            <div>
+              <span>
+                <Camera size={20} /> Content creators
+              </span>
+              <span>
+                <Film size={20} /> UGC storytellers
+              </span>
+              <span>
+                <Video size={20} /> Video makers
+              </span>
+              <span>
+                <Sparkles size={20} /> Independent creatives
+              </span>
+            </div>
+          </div>
+        </section>
+        <section
+          className="marketing-section marketing-container"
+          id="features"
+        >
+          <div className="section-intro">
+            <span className="eyebrow">
+              YOUR TALENT. YOUR BUSINESS. YOUR SPACE.
+            </span>
+            <h2>
+              Less time in the weeds.
+              <br />
+              More time in your element.
+            </h2>
+            <p>
+              A thoughtful set of tools for everything that happens between “we
+              love your work” and “let’s do this.”
+            </p>
+          </div>
+          <div className="feature-grid">
+            {features.map(([Icon, title, body, color]) => (
+              <article className="feature-card" key={title}>
+                <span className={`feature-icon ${color}`}>
+                  <Icon size={24} />
+                </span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section className="workflow-section" id="how-it-works">
+          <div className="marketing-container workflow-layout">
+            <div>
+              <span className="eyebrow">
+                FROM YOUR BIO TO YOUR NEXT BIG THING
+              </span>
+              <h2>
+                One link.
+                <br />A whole new workflow.
+              </h2>
+              <p>
+                Give your collaborations a proper home, without adding another
+                complicated process to your day.
+              </p>
+              <Link to="/signup" className="button button-primary button-large">
+                Make yourself at home
               </Link>
             </div>
+            <div className="workflow-steps">
+              {[
+                [
+                  Link2,
+                  "Put your best link forward.",
+                  "Set up your creator profile and add your personal collab page to your bio.",
+                ],
+                [
+                  Inbox,
+                  "Let the right briefs come to you.",
+                  "Brands share their budget, timeline, and deliverables through your dedicated page.",
+                ],
+                [
+                  FileCheck2,
+                  "Create a little more momentum.",
+                  "Review the opportunity, refine your response, and move from conversation to collaboration.",
+                ],
+              ].map(([Icon, title, body]) => (
+                <div className="workflow-step" key={title}>
+                  <span>
+                    <Icon size={22} />
+                  </span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{body}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-
-          <div className="w-full lg:w-96 bg-[#161C24] border border-neutral-800 rounded-3xl p-5 space-y-3 text-left shadow-2xl">
-            <div className="flex items-center gap-2.5 pb-2 border-b border-neutral-800">
-              <div className="w-7 h-7 rounded-full bg-violet-600 text-white flex items-center justify-center">
-                <Sparkles className="w-3.5 h-3.5" />
-              </div>
-              <div>
-                <h5 className="text-xs font-bold">Deal Copilot</h5>
-                <p className="text-[10px] text-emerald-400 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online
-                </p>
-              </div>
-            </div>
-            <div className="p-3 bg-[#1F2633] rounded-2xl text-xs space-y-1">
-              <p className="font-bold text-white text-xs">⚠️ Contract Guardrail Alert</p>
-              <p className="text-[11px] text-neutral-300">
-                Brand requested "Worldwide perpetuity ad usage". We recommend countering with 30-day Meta boost rights at +30% fee.
-              </p>
-            </div>
-            <div className="p-2.5 bg-neutral-900 rounded-2xl text-[11px] text-[#7FE3B5] font-semibold text-center">
-              ✓ Counter-offer template ready to copy
-            </div>
+        </section>
+        <section className="marketing-section marketing-container" id="pricing">
+          <div className="section-intro centered">
+            <span className="eyebrow">ROOM TO START. ROOM TO GROW.</span>
+            <h2>Your next chapter starts here.</h2>
+            <p>
+              Start with the essentials. Find more room for your business as it
+              grows.
+            </p>
           </div>
-        </div>
-      </section>
-
-      {/* Pricing Teaser */}
-      <section id="pricing" className="px-6 lg:px-12 py-16 max-w-6xl mx-auto text-center space-y-8">
-        <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-neutral-900">
-            Simple, transparent creator pricing
+          <div className="pricing-grid">
+            <article className="price-card">
+              <span className="eyebrow">YOUR FIRST STEP</span>
+              <h3>Creator</h3>
+              <div className="price">
+                Free<span>to get started</span>
+              </div>
+              <p>A calmer home for your brand conversations.</p>
+              <ul>
+                {[
+                  "Your personal collab page",
+                  "Structured brand enquiries",
+                  "A clear deal pipeline",
+                  "Your creator profile",
+                ].map((text) => (
+                  <li key={text}>
+                    <Check size={18} />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+              <Link to="/signup" className="button button-secondary">
+                Create a free workspace
+              </Link>
+            </article>
+            <article className="price-card featured">
+              <span className="price-tag">
+                <Sparkles size={14} /> MORE ROOM TO GROW
+              </span>
+              <span className="eyebrow">YOUR NEXT LEVEL</span>
+              <h3>DealInbox Pro</h3>
+              <div className="price">
+                ₹199<span>/ month</span>
+              </div>
+              <p>More possibilities for your creator business.</p>
+              <ul>
+                {[
+                  "Everything in your creator workspace",
+                  "AI negotiation and brief tools",
+                  "Contract risk insights",
+                  "Advanced deal intelligence",
+                ].map((text) => (
+                  <li key={text}>
+                    <Check size={18} />
+                    {text}
+                  </li>
+                ))}
+              </ul>
+              <Link to="/signup" className="button button-primary">
+                Explore your possibilities
+              </Link>
+            </article>
+          </div>
+        </section>
+        <section className="faq-section marketing-container">
+          <div>
+            <span className="eyebrow">A FEW THINGS YOU MIGHT BE WONDERING</span>
+            <h2>
+              Good questions.
+              <br />
+              Clear answers.
+            </h2>
+          </div>
+          <div className="faq-list">
+            {faqs.map(([q, a]) => (
+              <details key={q}>
+                <summary>
+                  {q}
+                  <ChevronDown size={18} />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+        <section className="final-cta marketing-container">
+          <span className="eyebrow">
+            MAKE SOMETHING GREAT. BUILD SOMETHING YOURS.
+          </span>
+          <h2>
+            You bring the creativity.
+            <br />
+            Let’s make the business flow.
           </h2>
-          <p className="text-xs text-neutral-500 font-medium mt-1">
-            Free forever to start. Upgrade to Pro when you're booking 3+ deals a month.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto text-left">
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-8 shadow-sm space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Starter</span>
-            <h3 className="text-3xl font-extrabold text-neutral-900">₹0 <span className="text-xs font-normal text-neutral-500">/ forever</span></h3>
-            <p className="text-xs text-neutral-600">Perfect for creators organizing incoming brand inquiries.</p>
-            <ul className="space-y-2 text-xs text-neutral-700 pt-2">
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Public intake portal</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Up to 20 active deals</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Standard reply templates</li>
-            </ul>
-            <Link to="/signup" className="block text-center w-full py-2.5 rounded-full border border-neutral-300 font-bold text-xs text-neutral-800 hover:bg-neutral-50 transition">
-              Get Started Free
-            </Link>
-          </div>
-
-          <div className="bg-[#111111] text-white rounded-3xl p-8 shadow-lg space-y-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#7FE3B5]">Creator Pro</span>
-            <h3 className="text-3xl font-extrabold text-white">₹199 <span className="text-xs font-normal text-neutral-400">/ month</span></h3>
-            <p className="text-xs text-neutral-300">For active creators scaling their sponsorship revenue.</p>
-            <ul className="space-y-2 text-xs text-neutral-300 pt-2">
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> Unlimited deal pipeline</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> 24/7 AI Deal Copilot Negotiator</li>
-              <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-[#7FE3B5]" /> Contract trap & guardrail scanner</li>
-            </ul>
-            <Link to="/signup" className="block text-center w-full py-2.5 rounded-full bg-[#7FE3B5] text-neutral-950 font-bold text-xs hover:bg-[#6fd5a3] transition">
-              Launch Pro Workspace
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-neutral-200/80 px-6 lg:px-12 py-8 max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
-        <div className="flex items-center gap-2">
-          <div className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center font-bold text-[10px]">
-            ⚡
-          </div>
-          <span className="font-bold text-neutral-800">Dealinbox</span>
-          <span>© 2026 DealInbox Inc. All rights reserved.</span>
-        </div>
-        <div className="flex items-center gap-6 font-medium">
-          <Link to="/login" className="hover:text-neutral-700">Sign in</Link>
-          <Link to="/signup" className="hover:text-neutral-700">Create workspace</Link>
-          <a href="#copilot" className="hover:text-neutral-700">AI Deal Copilot</a>
+          <Link to="/signup" className="button button-light button-large">
+            Start your creator studio
+          </Link>
+          <p>One workspace. A little more headspace.</p>
+        </section>
+      </main>
+      <footer className="marketing-footer marketing-container">
+        <Brand />
+        <p>For the business behind your creativity.</p>
+        <div>
+          <Link to="/login">Log in</Link>
+          <Link to="/signup">Get started</Link>
+          <span>© {new Date().getFullYear()} DealInbox</span>
         </div>
       </footer>
     </div>

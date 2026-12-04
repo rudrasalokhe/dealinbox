@@ -1,437 +1,370 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { 
-  Film, Tv, Sparkles, Repeat, ArrowRight, Send, Copy, Link as LinkIcon, 
-  ExternalLink, Trash2, Check, Clock, TrendingUp, DollarSign, Briefcase
-} from 'lucide-react';
-
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Inbox,
+  TrendingUp,
+  Wallet,
+  Target,
+  Copy,
+  Check,
+  ExternalLink,
+  Sparkles,
+  Plus,
+  Clock,
+  ChevronRight,
+  CircleCheck,
+  Activity,
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { AiBriefAnalyzerModal } from "../components/AiBriefAnalyzerModal";
+const money = (value) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(value || 0);
 export const DashboardPage = () => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [notes, setNotes] = useState([]);
-  const [newNote, setNewNote] = useState('');
-  const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const [copiedAction, setCopiedAction] = useState('');
-
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [analyzer, setAnalyzer] = useState(false);
   useEffect(() => {
-    fetch('/api/dashboard-data', { credentials: 'include' })
-      .then((r) => r.json())
-      .then((d) => {
-        setData(d);
-        if (d?.recent?.[0]?.notes) {
-          setNotes(d.recent[0].notes);
-        }
-        setLoading(false);
+    const controller = new AbortController();
+    fetch("/api/dashboard-data", {
+      credentials: "include",
+      signal: controller.signal,
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error();
+        return r.json();
       })
-      .catch(() => setLoading(false));
+      .then(setData)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setError(
+            "Your workspace could not be loaded. Please refresh to try again.",
+          );
+      });
+    return () => controller.abort();
   }, []);
-
-  const handleAddNote = () => {
-    if (!newNote.trim()) return;
-    const noteObj = {
-      text: newNote,
-      created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-    setNotes((prev) => [...prev, noteObj]);
-    setNewNote('');
-  };
-
-  const copyToClipboard = (text, label) => {
-    navigator.clipboard.writeText(text);
-    setCopiedAction(label);
-    setTimeout(() => setCopiedAction(''), 2000);
-  };
-
-  if (loading) {
+  const collabUrl = `${window.location.origin}/@${user?.username}`;
+  if (error)
     return (
-      <div className="flex flex-col items-center justify-center p-16 text-neutral-400 space-y-3">
-        <div className="spinner" />
-        <p className="text-xs font-semibold">Loading your deal workspace...</p>
+      <div className="empty-state">
+        <Inbox />
+        <h2>Let’s try that again.</h2>
+        <p>{error}</p>
+        <button
+          className="button button-primary"
+          onClick={() => window.location.reload()}
+        >
+          Reload workspace
+        </button>
       </div>
     );
-  }
-
-  // Active or top enquiry for working card
-  const topEnquiry = data?.recent?.[0] || {
-    id: 'demo-1',
-    brand: 'Rudra Brand Collab',
-    contact_name: user?.name || 'Rudra',
-    email: user?.email || 'r@gmail.com',
-    campaign: 'A reel shoot.',
-    brief: 'A reel shoot. 30-45s Reel showcasing daily lifestyle routine with organic product placement in first 3 seconds.',
-    status: 'under_review',
-    created_at_fmt: 'Oct 27, 2026 · 06:47 AM'
-  };
-
-  const templates = [
-    {
-      label: '✅ Interested',
-      text: `Hi ${topEnquiry.contact_name || 'there'},\n\nThank you for reaching out about collaborating with ${topEnquiry.brand || 'your brand'}! I'd love to review the brief and align on deliverables, timeline, and usage rights.`
-    },
-    {
-      label: '💰 Counter-offer',
-      text: `Hi ${topEnquiry.contact_name || 'there'},\n\nThanks for sharing the campaign brief! Based on the requested deliverables and organic reach benchmarks, my rate for this package is ₹45,000 (inclusive of 30 days organic usage). Let me know if this aligns with your budget!`
-    },
-    {
-      label: '❓ Clarify',
-      text: `Hi ${topEnquiry.contact_name || 'there'},\n\nBefore confirming my quote, could you clarify:\n1. Will this involve paid ad whitelisting / Meta boost?\n2. What is the expected go-live date?\n3. Any category exclusivity required?`
-    },
-    {
-      label: '🚫 Decline',
-      text: `Hi ${topEnquiry.contact_name || 'there'},\n\nThank you for considering me for this campaign! Currently, I am fully booked for this month and unable to take on new deliverables, but I would love to connect for future campaigns.`
-    }
+  if (!data)
+    return (
+      <div className="workspace-loading" role="status">
+        <div className="spinner" />
+        <p>Getting your studio ready...</p>
+      </div>
+    );
+  const stats = data.stats || {};
+  const metrics = [
+    [
+      "Total deal value",
+      money(stats.total_val),
+      "Across your collaborations",
+      Wallet,
+      "blue",
+    ],
+    [
+      "New opportunities",
+      stats.new_count || 0,
+      "Ready for your first look",
+      Inbox,
+      "green",
+    ],
+    [
+      "Win rate",
+      `${stats.conversion || 0}%`,
+      `${stats.accepted || 0} collaborations accepted`,
+      Target,
+      "purple",
+    ],
+    [
+      "Average deal value",
+      money(stats.avg_value),
+      "Value per accepted deal",
+      TrendingUp,
+      "amber",
+    ],
   ];
-
   return (
-    <div className="space-y-8">
-      {/* Page Title Header */}
-      <div className="space-y-1">
-        <h1 className="text-4xl lg:text-[42px] font-extrabold tracking-tight text-neutral-900 leading-[1.1]">
-          Never Leave Money on the Table.<br />Negotiate with AI.
-        </h1>
-        <p className="text-sm text-neutral-500 font-medium">
-          Your next brand deal, closed faster with AI.
-        </p>
-      </div>
-
-      {/* Black Hero Feature Banner */}
-      <div className="bg-[#111111] text-white rounded-3xl p-6 lg:p-8 flex items-center justify-between shadow-sm relative overflow-hidden">
-        <div className="max-w-xl space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold uppercase tracking-wider text-[#7FE3B5]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#7FE3B5] animate-pulse"></span>
-            Care that fits your workflow · AI Copilot
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight">Your next brand deal, closed faster with AI.</h2>
-          <p className="text-xs text-neutral-400 leading-relaxed">
-            Automated brief parsing, contract guardrails, and fair CPM benchmarks for modern creators.
-          </p>
+    <div className="overview-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">YOUR CREATIVE BUSINESS, IN FLOW</p>
+          <h1>
+            Good to see you, {(user?.name || "Creator").split(" ")[0]}
+            <span className="heading-dot">.</span>
+          </h1>
+          <p>Here’s what?s happening in your creator studio today.</p>
         </div>
-        <Link
-          to={topEnquiry?.id ? `/enquiries/${topEnquiry.id}/respond` : '/enquiries'}
-          className="w-12 h-12 rounded-full bg-white text-black hover:scale-105 active:scale-95 flex items-center justify-center transition shadow-lg shrink-0"
+        <button
+          className="button button-primary"
+          onClick={() => setAnalyzer(true)}
         >
-          <ArrowRight className="w-5 h-5 stroke-[2.5]" />
-        </Link>
+          <Plus size={17} /> Analyze a new brief
+        </button>
       </div>
-
-      {/* KPI Overview Pills */}
-      {data?.stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Total Pipeline</span>
-            <p className="text-xl font-extrabold text-neutral-900 mt-0.5">₹{(data.stats.total_val || 0).toLocaleString()}</p>
-            <p className="text-[11px] text-neutral-500 mt-0.5">Active & closed deals</p>
-          </div>
-          <div className="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">New Enquiries</span>
-            <p className="text-xl font-extrabold text-[#0d4a30] mt-0.5">{data.stats.new_count || 0}</p>
-            <p className="text-[11px] text-neutral-500 mt-0.5">Awaiting review</p>
-          </div>
-          <div className="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Win Rate</span>
-            <p className="text-xl font-extrabold text-[#3d1c82] mt-0.5">{data.stats.conversion || 0}%</p>
-            <p className="text-[11px] text-neutral-500 mt-0.5">{data.stats.accepted || 0} accepted</p>
-          </div>
-          <div className="bg-white border border-neutral-200/80 rounded-2xl p-4 shadow-sm">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block">Profile Optimization</span>
-            <p className="text-xl font-extrabold text-neutral-900 mt-0.5">{data.stats.profile_completion_pct || 0}%</p>
-            <p className="text-[11px] text-emerald-600 font-semibold mt-0.5">Collab page active</p>
-          </div>
-        </div>
-      )}
-
-      {/* Campaign Formats Pastel Cards (Lyf/Dstudio inspired) */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-extrabold tracking-tight text-neutral-900">Campaign formats</h3>
-          <Link
-            to="/enquiries"
-            className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition flex items-center gap-1"
-          >
-            Explore All <ArrowRight className="w-3 h-3" />
+      <section className="welcome-banner">
+        <div>
+          <span className="banner-label">
+            <Sparkles size={15} /> LESS ADMIN. MORE CREATING.
+          </span>
+          <h2>
+            Your talent deserves
+            <br />a better deal.
+          </h2>
+          <p>
+            One place to turn brand conversations into your next big
+            collaboration.
+          </p>
+          <Link to="/enquiries" className="button button-light">
+            Open your deal inbox <Inbox size={16} />
           </Link>
         </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {/* Mint Card */}
-          <div
-            onClick={() => navigate('/positioning')}
-            className="bg-[#7FE3B5] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-44 transition hover:-translate-y-0.5 shadow-sm cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center">
-              <Film className="w-4 h-4 text-neutral-900" />
-            </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
-                <h4 className="font-bold text-base tracking-tight leading-tight">Reels & Shorts</h4>
-                <p className="text-[11px] text-neutral-850 mt-1 opacity-75">Fast turnaround</p>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
+        <div className="banner-art" aria-hidden="true">
+          <div className="orbit orbit-one" />
+          <div className="orbit orbit-two" />
+          <div className="floating-deal">
+            <span className="deal-icon">
+              <CircleCheck size={25} />
+            </span>
+            <div>
+              <small>YOUR NEXT CHAPTER</small>
+              <strong>Made for bigger things.</strong>
+              <span>Creative work. Clear opportunities.</span>
             </div>
           </div>
-
-          {/* Jet Black Card */}
-          <div
-            onClick={() => navigate('/positioning')}
-            className="bg-[#111111] text-white p-5 rounded-3xl flex flex-col justify-between h-44 transition hover:-translate-y-0.5 shadow-sm cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
-              <Tv className="w-4 h-4 text-white" />
-            </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-400">Plans</p>
-                <h4 className="font-bold text-base tracking-tight leading-tight">Dedicated Video</h4>
-                <p className="text-[11px] text-neutral-400 mt-1">High CPM value</p>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center shrink-0">
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-              </div>
-            </div>
-          </div>
-
-          {/* Lavender Card */}
-          <div
-            onClick={() => navigate('/positioning')}
-            className="bg-[#D4C3FF] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-44 transition hover:-translate-y-0.5 shadow-sm cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center">
-              <Sparkles className="w-4 h-4 text-neutral-900" />
-            </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Strategy</p>
-                <h4 className="font-bold text-base tracking-tight leading-tight">Stories & Links</h4>
-                <p className="text-[11px] text-neutral-850 mt-1 opacity-75">24h quick burst</p>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
-          </div>
-
-          {/* Pale Yellow Card */}
-          <div
-            onClick={() => navigate('/positioning')}
-            className="bg-[#FEF987] text-neutral-950 p-5 rounded-3xl flex flex-col justify-between h-44 transition hover:-translate-y-0.5 shadow-sm cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-full bg-black/10 flex items-center justify-center">
-              <Repeat className="w-4 h-4 text-neutral-900" />
-            </div>
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="text-[10px] font-extrabold tracking-wider uppercase text-neutral-800/80">Plans</p>
-                <h4 className="font-bold text-base tracking-tight leading-tight">Brand Retainers</h4>
-                <p className="text-[11px] text-neutral-850 mt-1 opacity-75">Predictable MRR</p>
-              </div>
-              <div className="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center shrink-0">
-                <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </div>
+          <div className="tiny-card">
+            <Sparkles size={17} /> Your studio, supercharged
           </div>
         </div>
       </section>
-
-      {/* Main Working Grid: Briefs, Notes, Actions & Sidebar Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left 2 Cols: Deal Workflows */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Campaign Brief Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[11px] font-bold tracking-wider text-neutral-400 uppercase block">
-                Campaign Brief · {topEnquiry.brand || 'Brand Deal'}
+      <section className="metric-grid" aria-label="Business overview">
+        {metrics.map(([label, value, detail, Icon, color]) => (
+          <article className="metric-card" key={label}>
+            <div className="metric-top">
+              <span>{label}</span>
+              <span className={`metric-icon ${color}`}>
+                <Icon size={19} />
               </span>
-              {topEnquiry.id && (
-                <Link
-                  to={`/enquiries/${topEnquiry.id}`}
-                  className="text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition flex items-center gap-1"
-                >
-                  View Details <ArrowRight className="w-3 h-3" />
-                </Link>
-              )}
             </div>
-            <p className="text-sm font-semibold text-neutral-800">
-              {topEnquiry.brief || topEnquiry.campaign || 'A reel shoot.'}
-            </p>
-          </div>
-
-          {/* Quick Reply Templates Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-neutral-800" />
-                <h4 className="font-bold text-sm tracking-tight text-neutral-900">Quick Reply Templates</h4>
+            <strong>{value}</strong>
+            <p>{detail}</p>
+          </article>
+        ))}
+      </section>
+      <div className="overview-columns">
+        <div className="overview-primary">
+          <section className="studio-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="eyebrow">KEEP THINGS MOVING</span>
+                <h2>Your deal pipeline</h2>
               </div>
-              {copiedAction === 'template' && (
-                <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
-                  <Check className="w-3 h-3" /> Copied template to clipboard!
-                </span>
-              )}
+              <Link to="/enquiries" className="text-link">
+                View all deals <ChevronRight size={15} />
+              </Link>
             </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              {templates.map((tpl, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setSelectedTemplate(tpl);
-                    copyToClipboard(tpl.text, 'template');
-                  }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
-                    selectedTemplate?.label === tpl.label
-                      ? 'bg-[#111111] text-white shadow'
-                      : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800'
-                  }`}
+            <div className="pipeline-grid">
+              {(data.pipeline || []).map((stage, i) => (
+                <Link
+                  to="/enquiries"
+                  className="pipeline-stage"
+                  key={stage.key}
                 >
-                  {tpl.label}
-                </button>
+                  <span className={`stage-dot stage-${i}`} />
+                  <span>{stage.label}</span>
+                  <strong>{stage.count}</strong>
+                </Link>
               ))}
             </div>
-            {selectedTemplate && (
-              <div className="mt-3 p-3.5 bg-[#F8F8FA] border border-neutral-200 rounded-2xl text-xs text-neutral-700 space-y-2">
-                <div className="flex items-center justify-between font-bold text-[11px] text-neutral-500 uppercase">
-                  <span>Draft Preview</span>
-                  <button
-                    onClick={() => copyToClipboard(selectedTemplate.text, 'template')}
-                    className="text-neutral-900 hover:underline flex items-center gap-1"
-                  >
-                    <Copy className="w-3 h-3" /> Copy
-                  </button>
-                </div>
-                <p className="whitespace-pre-line leading-relaxed text-[11px]">
-                  {selectedTemplate.text}
-                </p>
+          </section>
+          <section className="studio-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="eyebrow">THE LATEST IN YOUR INBOX</span>
+                <h2>Recent opportunities</h2>
               </div>
-            )}
-          </div>
-
-          {/* Negotiation Notes Thread Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-sm tracking-tight text-neutral-900">Negotiation Notes Thread</h4>
-              <span className="text-[11px] font-medium text-neutral-400">{notes.length} notes</span>
+              <Link to="/enquiries" className="text-link">
+                View inbox <ChevronRight size={15} />
+              </Link>
             </div>
-
-            {notes.length === 0 ? (
-              <p className="text-xs text-neutral-400">No negotiation notes added yet.</p>
-            ) : (
-              <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
-                {notes.map((n, i) => (
-                  <div key={i} className="p-3 bg-[#F8F8FA] border border-neutral-200/60 rounded-2xl text-xs flex items-start justify-between gap-2">
-                    <p className="text-neutral-700 font-medium">{n.text || n}</p>
-                    {n.created_at && (
-                      <span className="text-[10px] text-neutral-400 shrink-0">{n.created_at}</span>
-                    )}
-                  </div>
+            {data.recent?.length ? (
+              <div className="deal-list">
+                {data.recent.map((deal, i) => (
+                  <Link
+                    className="deal-row"
+                    key={deal.id}
+                    to={`/enquiries/${deal.id}`}
+                  >
+                    <span className={`brand-avatar avatar-${i % 4}`}>
+                      {(deal.brand_name || "B")[0]}
+                    </span>
+                    <div className="deal-name">
+                      <strong>
+                        {deal.brand_name || "Brand collaboration"}
+                      </strong>
+                      <small>
+                        {deal.platform} · {deal.created_at_fmt}
+                      </small>
+                    </div>
+                    <span className="deal-budget">{deal.budget}</span>
+                    <span className={`status-label status-${deal.status}`}>
+                      {deal.status_label}
+                    </span>
+                    <ChevronRight size={17} />
+                  </Link>
                 ))}
               </div>
+            ) : (
+              <div className="empty-state compact">
+                <Inbox size={32} />
+                <h3>Your next opportunity starts here.</h3>
+                <p>
+                  Share your collab page so brands can send a brief straight to
+                  your inbox.
+                </p>
+                <a
+                  href={`/@${user.username}`}
+                  className="button button-secondary"
+                >
+                  View your collab page
+                </a>
+              </div>
             )}
-
-            <div className="relative">
-              <textarea
-                rows={3}
-                value={newNote}
-                onChange={(e) => setNewNote(e.target.value)}
-                placeholder="Add counter offer, rate notes, or internal comments..."
-                className="w-full bg-[#F8F8FA] border border-neutral-200 rounded-2xl p-4 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-neutral-900/10 placeholder:text-neutral-400 resize-none text-neutral-900"
-              />
-              <button
-                type="button"
-                onClick={handleAddNote}
-                className="absolute bottom-3 right-3 bg-[#111111] hover:bg-black text-white px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow transition"
-              >
-                <Send className="w-3 h-3" /> Add
-              </button>
+          </section>
+          <section className="studio-panel">
+            <div className="panel-heading">
+              <div>
+                <span className="eyebrow">A LITTLE MOMENTUM, EVERY DAY</span>
+                <h2>Studio activity</h2>
+              </div>
+              <Activity size={20} />
             </div>
-          </div>
+            <div className="activity-list">
+              {data.activity?.length ? (
+                data.activity.slice(0, 4).map((item, i) => (
+                  <div key={i}>
+                    <span className="activity-mark">
+                      <Clock size={15} />
+                    </span>
+                    <p>
+                      <strong>{item.action}</strong>
+                      <small>{item.created_at_fmt}</small>
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="muted">
+                  Your collaboration activity will appear here.
+                </p>
+              )}
+            </div>
+          </section>
         </div>
-
-        {/* Right 1 Col: Brand Actions, Timeline & Inspector */}
-        <div className="space-y-6">
-          {/* Brand Contact Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
-            <div>
-              <h4 className="font-bold text-sm tracking-tight text-neutral-900">Brand Contact</h4>
-              <div className="mt-2 space-y-0.5 text-xs text-neutral-600 font-medium">
-                <p>
-                  <span className="text-neutral-400">Name:</span> {topEnquiry.contact_name || 'Rudra'}
-                </p>
-                <p>
-                  <span className="text-neutral-400">Email:</span> {topEnquiry.email || 'r@gmail.com'}
-                </p>
-              </div>
-            </div>
-            <Link
-              to={topEnquiry?.id ? `/enquiries/${topEnquiry.id}/respond` : '/enquiries'}
-              className="w-full bg-[#111111] hover:bg-black text-white text-xs font-semibold py-2.5 rounded-full flex items-center justify-center gap-2 transition shadow-sm"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Open Pitch & Response Studio
-            </Link>
-          </div>
-
-          {/* Quick Actions Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-3">
-            <h4 className="font-bold text-sm tracking-tight text-neutral-900">Quick Actions</h4>
-            <div className="space-y-2">
-              <button
-                onClick={() => copyToClipboard(topEnquiry.brief || topEnquiry.campaign || 'A reel shoot.', 'brief')}
-                className="w-full border border-neutral-200 hover:bg-neutral-50 rounded-full py-2 px-4 text-xs font-semibold text-neutral-700 flex items-center justify-center gap-2 transition"
-              >
-                {copiedAction === 'brief' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedAction === 'brief' ? 'Copied brief!' : 'Copy campaign brief'}
-              </button>
-              <button
-                onClick={() => copyToClipboard(`${window.location.origin}/track/${topEnquiry.tracking_token || 'demo'}`, 'link')}
-                className="w-full border border-neutral-200 hover:bg-neutral-50 rounded-full py-2 px-4 text-xs font-semibold text-neutral-700 flex items-center justify-center gap-2 transition"
-              >
-                {copiedAction === 'link' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <LinkIcon className="w-3.5 h-3.5" />}
-                {copiedAction === 'link' ? 'Copied link!' : 'Copy brand status link'}
-              </button>
-              <a
-                href={`/@${user?.username || 'panday'}`}
-                target="_blank"
-                rel="noreferrer"
-                className="w-full border border-neutral-200 hover:bg-neutral-50 rounded-full py-2 px-4 text-xs font-semibold text-neutral-700 flex items-center justify-center gap-2 transition text-center"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                Preview brand portal
-              </a>
-            </div>
-          </div>
-
-          {/* Deal Timeline Card */}
-          <div className="bg-white border border-neutral-200/80 rounded-3xl p-6 shadow-sm space-y-4">
-            <h4 className="font-bold text-sm tracking-tight text-neutral-900">Deal Timeline</h4>
-            <div className="border-l-2 border-neutral-200 pl-4 space-y-3 text-xs">
-              <div>
-                <p className="font-semibold text-neutral-800">Brief received</p>
-                <p className="text-[11px] text-neutral-400">{topEnquiry.created_at_fmt || 'Oct 27, 2026 · 06:47 AM'}</p>
-              </div>
-              <div>
-                <p className="font-semibold text-neutral-800">Under review</p>
-              </div>
+        <aside className="overview-secondary">
+          <section className="collab-share-card">
+            <span className="share-symbol">
+              <ExternalLink size={21} />
+            </span>
+            <p className="eyebrow">ONE LINK. EVERY OPPORTUNITY.</p>
+            <h2>Your door is open.</h2>
+            <p>A dedicated home for brands that want to work with you.</p>
+            <div className="share-url">
+              {window.location.host}/@{user.username}
             </div>
             <button
-              onClick={() => {
-                if (topEnquiry?.id && window.confirm('Delete this opportunity?')) {
-                  fetch(`/enquiries/${topEnquiry.id}/delete`, { method: 'POST', credentials: 'include' })
-                    .then(() => window.location.reload());
+              className="button button-primary"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(collabUrl);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 2000);
+                } catch {
+                  setError(
+                    "Could not copy the link. You can copy it from your profile settings.",
+                  );
                 }
               }}
-              className="text-rose-500 hover:text-rose-600 text-xs font-semibold flex items-center gap-1.5 pt-2 transition"
             >
-              <Trash2 className="w-3.5 h-3.5" /> Delete opportunity
+              {copied ? <Check size={16} /> : <Copy size={16} />}
+              {copied ? "Link copied" : "Copy collab link"}
             </button>
-          </div>
-        </div>
+            <a
+              href={`/@${user.username}`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-link"
+            >
+              Preview your page <ExternalLink size={14} />
+            </a>
+          </section>
+          <section className="studio-panel profile-checklist">
+            <div className="panel-heading">
+              <h2>Make it yours</h2>
+              <span className="completion-badge">
+                {stats.profile_completion_pct || 0}%
+              </span>
+            </div>
+            <div className="completion-track">
+              <span
+                style={{ width: `${stats.profile_completion_pct || 0}%` }}
+              />
+            </div>
+            <p className="muted">
+              A complete profile makes a strong first impression.
+            </p>
+            {(data.checklist || []).map((item) => (
+              <Link
+                className={`checklist-item ${item.done ? "done" : ""}`}
+                to={item.link}
+                key={item.title}
+              >
+                <CircleCheck size={18} />
+                <span>{item.title}</span>
+                <ChevronRight size={15} />
+              </Link>
+            ))}
+          </section>
+          {!!data.pending_tasks?.length && (
+            <section className="studio-panel">
+              <div className="panel-heading">
+                <h2>Coming up</h2>
+                <Clock size={18} />
+              </div>
+              {data.pending_tasks.map((task) => (
+                <Link
+                  className="task-row"
+                  to={`/enquiries/${task.id}`}
+                  key={task.id}
+                >
+                  <strong>{task.brand_name}</strong>
+                  <small>{task.reminder_due_fmt}</small>
+                </Link>
+              ))}
+            </section>
+          )}
+        </aside>
       </div>
+      <AiBriefAnalyzerModal
+        isOpen={analyzer}
+        onClose={() => setAnalyzer(false)}
+      />
     </div>
   );
 };
