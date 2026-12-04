@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Sidebar } from './components/Sidebar';
 import { Navbar } from './components/Navbar';
@@ -23,6 +23,7 @@ import { PublicPage } from './pages/PublicPage';
 import { BrandPortalPage } from './pages/BrandPortalPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { UpgradePage } from './pages/UpgradePage';
+import { creatorUsername } from './creatorRoute';
 
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -38,6 +39,15 @@ const ProtectedRoute = ({ children }) => {
   }
   if (!user) return <Navigate to="/login" replace />;
   return children;
+};
+
+// React Router parameters must occupy the entire path segment.
+const CreatorRoute = () => {
+  const { handle } = useParams();
+  const username = creatorUsername(handle);
+  return username
+    ? <PublicPage username={username} />
+    : <Navigate to="/" replace />;
 };
 
 const LayoutShell = ({ children }) => {
@@ -81,7 +91,7 @@ export default function App() {
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password/:token" element={<ResetPasswordPage />} />
-            <Route path="/@:username" element={<PublicPage />} />
+            <Route path="/:handle" element={<CreatorRoute />} />
             <Route path="/track/:token" element={<BrandPortalPage />} />
 
             {/* Protected Workspace Routes */}

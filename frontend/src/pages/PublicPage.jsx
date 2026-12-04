@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, Send, Clock, DollarSign, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
 
-export const PublicPage = () => {
-  const { username } = useParams();
+export const PublicPage = ({ username }) => {
   const [creator, setCreator] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitted, setSubmitted] = useState(null);

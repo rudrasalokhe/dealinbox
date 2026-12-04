@@ -106,7 +106,7 @@ export const SignupPage = () => {
                 />
               </div>
               <p className="text-[10px] text-neutral-400 mt-1 pl-2">
-                Your collab link: dealinbox.com/@{username || 'username'}
+                Your collab link: {window.location.origin}/@{username || 'username'}
               </p>
             </div>
 
