@@ -18,6 +18,7 @@ export default defineConfig({
   },
   build: {
     outDir: '../static/dist',
-    emptyOutDir: true,
+    // Keep prior hashed bundles available for cached entry documents.
+    emptyOutDir: false,
   }
 })

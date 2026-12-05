@@ -24,6 +24,11 @@ app.secret_key = os.getenv("SECRET_KEY", "fallback-secret")
 
 @app.after_request
 def after_request_cors(response):
+    # Entry documents must always revalidate after a new frontend deployment.
+    if response.mimetype == "text/html" or request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    elif request.path.startswith("/assets/") and response.status_code == 200:
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     origin = request.headers.get("Origin")
     if origin:
         response.headers["Access-Control-Allow-Origin"] = origin
@@ -49,6 +54,10 @@ def intercept_for_spa():
         if os.path.exists(file_path):
             return send_from_directory(dist_dir, path.lstrip("/"))
             
+    # Missing bundles must never receive the SPA HTML with a JavaScript URL.
+    if path.startswith("/assets/"):
+        return "Asset not found", 404
+
     # Fallback to index.html for SPA routing
     index_path = os.path.join(dist_dir, "index.html")
     if os.path.exists(index_path):
