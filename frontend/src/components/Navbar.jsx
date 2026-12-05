@@ -1,20 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Search, Sparkles, Menu, ExternalLink, X } from "lucide-react";
+import { Link, NavLink } from "react-router-dom";
+import { Search, Sparkles, Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { AiBriefAnalyzerModal } from "./AiBriefAnalyzerModal";
-const titles = {
-  dashboard: "Workspace overview",
-  enquiries: "Deal inbox",
-  heatmap: "Priority radar",
-  analytics: "Earnings & insights",
-  positioning: "Creator positioning",
-  settings: "Profile & settings",
-  upgrade: "Your membership",
-};
+import { Brand } from "./Brand";
 export const Navbar = ({ onMenu }) => {
   const { user } = useAuth();
-  const location = useLocation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState([]);
   const [analyzer, setAnalyzer] = useState(false);
@@ -52,12 +43,14 @@ export const Navbar = ({ onMenu }) => {
           >
             <Menu size={22} />
           </button>
-          <span>My studio</span>
-          <span className="breadcrumb-divider">/</span>
-          <strong>
-            {titles[location.pathname.split("/")[1]] || "Deal details"}
-          </strong>
+          <Brand />
         </div>
+        <nav className="crm-topnav" aria-label="Quick navigation">
+          <NavLink to="/dashboard">Overview</NavLink>
+          <NavLink to="/enquiries">Opportunities</NavLink>
+          <NavLink to="/analytics">Analytics</NavLink>
+          <NavLink to="/positioning">Growth</NavLink>
+        </nav>
         <div className="topbar-actions">
           <div className="studio-search">
             <Search size={17} />

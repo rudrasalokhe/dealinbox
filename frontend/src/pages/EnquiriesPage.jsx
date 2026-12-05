@@ -13,7 +13,9 @@ import {
 export const EnquiriesPage = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState(
+    () => new URLSearchParams(window.location.search).get("status") || "",
+  );
   const [search, setSearch] = useState("");
 
   const loadData = async (status = "") => {
